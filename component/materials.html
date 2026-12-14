@@ -2,13 +2,12 @@
   <div class="shell">
     <div class="section-heading">
       <div><h2 id="demo-title">物料库与库存大屏</h2></div>
-      <p>点击货架右侧的大屏，查看每层每框的型号和余量。点选屏上的库位，就能取出对应料框。</p>
+      <p>在货架下方的库存屏上点选库位，再点「取出料框」。到达交接位后即可领用或补货。</p>
     </div>
     <div class="workspace bin-workspace" id="inventory">
       <section class="viewer" aria-label="物料库三维模型">
         <div class="viewer-header">
           <h2 id="target"></h2>
-          <button type="button" id="close-board">返回货架</button>
           <div class="views" role="group" aria-label="视角">
             <button id="perspective" type="button" aria-pressed="true">斜视</button>
             <button id="front" type="button" aria-pressed="false">正视</button>
@@ -16,11 +15,10 @@
         </div>
         <div class="stage">
           <canvas id="scene" role="img" aria-label="货架右侧立有全库库存大屏，金色料框随整层移出并单独交接"></canvas>
-          {% include "board.html" %}
-          <div id="bin-focus" hidden>
-            <canvas id="bin-enlarged" role="img" aria-label="所选料框内的桥架连接片"></canvas>
-            <button type="button" id="close-focus">返回全景</button>
-          </div>
+          <button type="button" id="board-mount" tabindex="-1" aria-label="查看下方库存屏">
+            <canvas id="screen-glass" width="1200" height="720" aria-hidden="true"></canvas>
+          </button>
+          <button type="button" id="open-board" aria-controls="stock-board">{{ icon("monitor") }}查看库存</button>
         </div>
         <div class="viewer-footer">
           <div class="legend">
@@ -29,7 +27,7 @@
           </div>
           <span class="drag-hint">{{ icon("drag") }}拖动旋转视角</span>
         </div>
-        {% include "inventory.html" %}
+        {% include "board.html" %}
       </section>
       <section class="panel" aria-labelledby="controls-heading">
         <div class="panel-heading"><h2 id="controls-heading">{{ icon("sliders") }}选择料框</h2><span class="remaining">数控抓取</span></div>

@@ -275,13 +275,10 @@ class Scene {
     const { halfLength, halfDepth, widthSpan, heightSpan, gridLength, shadows } = this.view;
     const groundExtent = halfLength * Math.abs(up[0]) + halfDepth * Math.abs(up[1]);
     const topExtent = groundExtent + this.view.height * ce;
-    // Detail views frame a single object, without the label and ground margins.
-    const scale = Math.min(width / widthSpan, height / heightSpan,
-      this.view.centered ? Infinity : (height - 64) / (groundExtent + topExtent));
-    const originY = this.view.centered ? (height + this.view.height * ce * scale) / 2
-      : Math.max(20 + topExtent * scale, Math.min(
-          height - 44 - groundExtent * scale, height * .52 + scale * 1.55,
-        ));
+    const scale = Math.min(width / widthSpan, height / heightSpan, (height - 64) / (groundExtent + topExtent));
+    const originY = Math.max(20 + topExtent * scale, Math.min(
+      height - 44 - groundExtent * scale, height * .52 + scale * 1.55,
+    ));
     const centerX = this.view.centerX ?? 0;
     const origin = [width / 2 - centerX * right[0] * scale, originY + centerX * up[0] * scale];
     const project = point => [

@@ -44,25 +44,15 @@ function setReading(id, value) {
 
 function updateInventoryLocation(force = false) {
   const text = (paused ? "暂停 · " : "") + inventoryLocation(time, time < destination);
-  if (!force && byId("bin-state").textContent === text) return;
+  if (!force && byId("board-phase").textContent === text) return;
   const atDock = time >= 40 && time < 42.68;
   const travelling = time >= 13.77 && time < 62.53;
-  setReading("bin-state", text);
-  byId("bin-state").dataset.phase = paused ? "paused" : atDock ? "dock" : travelling ? "moving" : "rack";
-  const onTray = travelling ? selectedTray().items.length : 0;
-  setReading("on-shelf", loadedTrays.length * selectedTray().items.length - onTray);
-  setReading("in-transit", onTray - Number(atDock));
-  setReading("at-dock", Number(atDock));
+  setReading("board-phase", text);
   updateStockBoard(travelling, atDock);
 }
 
-function updateBinReading() {
-  const item = selectedItem();
-  const count = pieceCount(item);
-  setReading("piece-count", count);
-  setReading("sku", item.sku);
-  setReading("piece-weight", item.grams);
-  setReading("net-weight", (item.net / 1000).toFixed(1));
+function updateTransferControls() {
+  const count = pieceCount(selectedItem());
   const enabled = time === handover && destination === handover;
   byId("issue").disabled = !enabled || count < packSize;
   byId("restock").disabled = !enabled || count >= maxPacks * packSize;
@@ -80,7 +70,7 @@ function changeStock(direction) {
   refresh();
 }
 
-// The rack-side monitor and the enlarged view share the same 192 buttons.
+// The rack-side preview and the inventory grid share the same bin records.
 // The original bank, floor and slot identify a bin throughout the transfer.
 const stockCells = [...document.querySelectorAll("#stock-board [data-cell]")].map(button => {
   const {bank, floor, slot} = button.dataset;
@@ -111,7 +101,7 @@ function updateStockBoard(travelling, atDock) {
       button.title = label;
     }
     if (cell.active !== active) {
-      if (active && !byId("stock-board").inert) revealBank(button.closest(".board-bank"));
+      if (active) revealBank(button.closest(".board-bank"));
       button.setAttribute("aria-pressed", String(active));
       button.tabIndex = active ? 0 : -1;
       cell.active = active;
@@ -123,7 +113,7 @@ function updateStockBoard(travelling, atDock) {
   setReading("board-selection", fullLabel());
   const item = selectedItem();
   setReading("board-sku", item.sku + " · " + pieceCount(item) + " 片 · " + (item.net / 1000).toFixed(1) + " kg");
-  setReading("board-phase", byId("bin-state").textContent);
+  paintRackDisplay();
 }
 
 // Small displays stack the two banks in the same scrollable map.
@@ -132,24 +122,45 @@ function revealBank(bank) {
   if (map.scrollHeight > map.clientHeight) map.scrollTop = bank.offsetTop;
 }
 
-function showStockBoard(open) {
-  const station = byId("inventory");
-  const board = byId("stock-board");
-  if (open) showDetail(false);
-  station.classList.toggle("board-open", open);
-  byId("open-board").setAttribute("aria-expanded", String(open));
-  board.inert = !open;
-  if (open) {
-    const cell = board.querySelector('[aria-pressed="true"]');
-    revealBank(cell.closest(".board-bank"));
-    byId("close-board").focus({preventScroll:true});
-  } else {
-    byId("bank-map").scrollTop = 0;
-    renderScene();
-    renderBinDetails();
-    byId("open-board").focus({preventScroll:true});
+// The distant monitor only needs a low-detail texture. Draw it when stock or
+// transfer state changes, and reuse it while the camera and gripper move.
+function paintRackDisplay() {
+  const ctx = byId("screen-glass").getContext("2d");
+  ctx.fillStyle = "#071827";
+  ctx.fillRect(0, 0, 1200, 720);
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.font = "bold 40px sans-serif";
+  ctx.fillStyle = "#e6f5ff";
+  ctx.fillText("全库库存", 20, 38);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#71dec9";
+  ctx.fillText(byId("stock-total").textContent + " 片", 1180, 38);
+  ctx.textAlign = "center";
+  ctx.font = "bold 26px sans-serif";
+  for (const x of [18,610]) {
+    ctx.fillStyle = "#123d5b";
+    ctx.fillRect(x, 76, 572, 36);
+    ctx.fillStyle = "#e6f5ff";
+    ctx.fillText(x === 18 ? "左库" : "右库", x+31, 94);
+    for (let i = 0; i < 8; i++) ctx.fillText(i+1, x+95+i*64, 94);
+    for (let i = 0; i < 6; i++) ctx.fillText(6-i, x+31, 158+i*90);
   }
-  station.querySelector(".viewer").scrollIntoView({block:"nearest",behavior:"instant"});
+  ctx.font = "bold 30px sans-serif";
+  for (const {bank, floor, slot, button, active, amount} of stockCells) {
+    const x = (bank < 0 ? 80 : 672) + (slot%8)*64;
+    const y = 116 + (6-floor)*90 + (slot < 8 ? 43 : 0);
+    ctx.fillStyle = active ? "#ffc453" : button.dataset.state === "moving" ? "#0873b9" : "#10314a";
+    ctx.fillRect(x, y, 61, 40);
+    ctx.fillStyle = active ? "#071827" : "#d3eeff";
+    ctx.fillText(amount, x+30, y+21);
+  }
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffc453";
+  ctx.fillText(fullLabel(), 22, 685);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#8cebdc";
+  ctx.fillText(byId("board-phase").textContent, 1178, 685);
 }
 
 function wireStockBoard() {
@@ -158,11 +169,12 @@ function wireStockBoard() {
   const showingRight = () => map.scrollTop > (map.scrollHeight - map.clientHeight) / 2;
   map.onscroll = () => setReading("jump-bank", showingRight() ? "左库 ↑" : "右库 ↓");
   byId("jump-bank").onclick = () => revealBank(showingRight() ? left : right);
-  byId("screen-glass").onclick = byId("open-board").onclick = () => showStockBoard(true);
-  byId("close-board").onclick = () => showStockBoard(false);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !byId("stock-board").inert) showStockBoard(false);
-  });
+  byId("board-mount").onclick = byId("open-board").onclick = () => {
+    const active = stockCells.find(cell => cell.active).button;
+    revealBank(active.closest(".board-bank"));
+    byId("stock-board").scrollIntoView({block:"nearest", behavior:"instant"});
+    if (!active.disabled) active.focus({preventScroll:true});
+  };
   for (const {button, bank, floor, slot} of stockCells) {
     button.onclick = () => {
       if (time < destination || time === handover) return;

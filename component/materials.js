@@ -10,8 +10,7 @@ Object.assign(colors, {
   monitorStand: [69, 93, 119], monitorFoot: [34, 54, 72], monitorRim: [173, 197, 214],
   monitorBlack: [5, 14, 21], powerLed: [53, 255, 177],
   binRim: [152, 186, 211], binSteel: [94, 134, 168], binGold: [255, 185, 45],
-  zinc: [225, 235, 244], satin: [197, 213, 230], plateEdge: [105,133,154],
-  glint: [249,252,255], slot: [44,62,85],
+  zinc: [225, 235, 244], satin: [197, 213, 230],
   frame: [68, 115, 151], binTray: [51, 113, 231], green: [59, 171, 124], teal: [36, 188, 196],
 });
 
@@ -44,7 +43,7 @@ function binPose(t, {bank, floor, slot}) {
 
 // Open-front bins have a shallow retaining lip and a full-height reinforced rim.
 // Full stacks stop at .558, below the .590 rim and the gripper crossbar.
-function addBin(mesh, x, y, z, item, gold = false, detail = false) {
+function addBin(mesh, x, y, z, item, gold = false) {
   const shade = gold ? "binGold" : "binSteel";
   const trim = gold ? "hoist" : "binRim";
   const box = (cx, cy, cz, w, d, h, color) =>
@@ -60,8 +59,7 @@ function addBin(mesh, x, y, z, item, gold = false, detail = false) {
     box(0, -.656, .105, .34, .003, .042, "steel");
   }
 
-  // One stack per footprint in the big scene. The inspection view adds pack
-  // seams, machined edges and the slotted mounting holes of the top plate.
+  // Each stack is modelled from the stock of the bin moving with it.
   for (let index = 0; index < 12; index++) {
     const n = stackHeight(item, index);
     if (!n) continue;
@@ -82,15 +80,6 @@ function addBin(mesh, x, y, z, item, gold = false, detail = false) {
       continue;
     }
     box(dx, dy, .074 + h/2, .486, .166, h, steel);
-    if (!detail) continue;
-    for (let k = 1; k < n * 5; k++) {
-      box(dx, dy - .0835, .074 + k*.032, .483, .002, k % 5 ? .006 : .012, "plateEdge");
-    }
-    box(dx, dy - .079, top + .001, .482, .008, .002, "glint");
-    for (const u of [-.17, -.068, .068, .17]) {
-      box(dx + u, dy, top + .001, .065, .048, .002, "glint");
-      box(dx + u, dy, top + .003, .061, .038, .002, "slot");
-    }
   }
 }
 
@@ -142,7 +131,6 @@ function addMonitor(mesh) {
 // The warehouse camera is orthographic. Project three corners to map the live
 // HTML display precisely onto the metal frame, including while rotating.
 function placeMonitor(project) {
-  if (!byId("stock-board").inert) return;
   const {x,y,bottom,width,height} = sign;
   const [left, top] = project([x-width/2,y-.07,bottom+height]);
   const [right, high] = project([x+width/2,y-.07,bottom+height]);
@@ -250,52 +238,7 @@ const renderScene = () => scene.render(binPose(time, choice));
 const binLabel = ({bank, floor, slot}) => (bank < 0 ? "左库" : "右库") + " " + floor + " 层 · "
   + (slot < 8 ? "前排 " : "后排 ") + (slot%8 + 1) + " 号";
 const fullLabel = () => binLabel(choice);
-// Use the same bin geometry at a larger scale for inspecting the load.
-class BinDetail extends Scene {
-  constructor(canvas) {
-    super(canvas, {height:binHeight, widthSpan:1.78, heightSpan:1.75, centered:true,
-      halfLength:.6, halfDepth:.65, shadows:[], gridLength:0});
-    this.yaw = -.32;
-    this.elevation = .77;
-  }
-  labels() { return []; }
-  buildMesh(item) {
-    const mesh = [];
-    addBin(mesh, 0, 0, 0, item, true, true);
-    return mesh;
-  }
-}
-const preview = new BinDetail(byId("bin-preview"));
-const binDetail = new BinDetail(byId("bin-enlarged"));
-const inspect = byId("bin-focus");
-function renderBinDetails() {
-  const item = selectedItem();
-  preview.render(item);
-  if (!inspect.hidden) binDetail.render(item);
-}
-function showDetail(open) {
-  inspect.hidden = !open;
-  byId("bin-zoom").setAttribute("aria-expanded", String(open));
-  if (open) {
-    binDetail.render(selectedItem());
-    inspect.scrollIntoView({block:"nearest", behavior:"instant"});
-    byId("close-focus").focus({preventScroll:true});
-  }
-}
-byId("bin-zoom").onclick = () => showDetail(inspect.hidden);
-byId("close-focus").onclick = () => {
-  showDetail(false);
-  byId("bin-zoom").focus({preventScroll:true});
-};
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !inspect.hidden) byId("close-focus").click();
-});
-for (const button of document.querySelectorAll(".views button")) {
-  button.addEventListener("click", () => showDetail(false));
-}
-const detailResize = new ResizeObserver(renderBinDetails);
-detailResize.observe(preview.canvas);
-detailResize.observe(binDetail.canvas);
+
 byId("issue").onclick = () => changeStock(-1);
 byId("restock").onclick = () => changeStock(1);
 
@@ -303,7 +246,7 @@ const currentStep = () => [13.77,23.98,handover,55.17,finish].findIndex(t => t >
 function updatePanel() {
   const running = time < destination, waiting = time === handover && !running;
   const phase = currentStep();
-  updateBinReading();
+  updateTransferControls();
   byId("inventory").classList.toggle("is-busy", running || waiting);
   byId("inventory").classList.toggle("is-docked", waiting);
   for (const control of controls) {
@@ -312,7 +255,6 @@ function updatePanel() {
     control.disabled = running || waiting;
   }
   byId("target").textContent = fullLabel();
-  byId("bin-zoom").setAttribute("aria-label", "查看" + fullLabel() + "料框特写");
   byId("run").textContent = (destination === finish && running) || waiting ? "放回原位" : "取出料框";
   byId("run").disabled = running;
   byId("pause").disabled = !running;
@@ -350,7 +292,6 @@ function refresh() {
   previous = 0;
   updatePanel();
   updateInventoryLocation(true);
-  renderBinDetails();
   renderScene();
   if (!paused && time < destination) animation = requestAnimationFrame(tick);
 }
@@ -363,7 +304,6 @@ for (const control of controls) {
   };
 }
 byId("run").onclick = () => {
-  showDetail(false);
   if (time === handover) destination = finish;
   else { time = 8; destination = handover; }
   refresh();
@@ -372,7 +312,6 @@ byId("run").onclick = () => {
 };
 byId("pause").onclick = () => { paused = !paused; refresh(); };
 byId("reset").onclick = () => {
-  showDetail(false);
   loadTrays();
   choice = {...initialChoice};
   time = destination = 8;

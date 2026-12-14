@@ -1,5 +1,5 @@
-<div class="board-mount" id="board-mount">
-  <section id="stock-board" aria-label="全库库存大屏" inert>
+<div class="board-container">
+  <section id="stock-board" aria-label="全库库存大屏">
     <header class="board-title">
       <h3>全库库存<span>桥架连接片</span><small>型号 / 余量（片）</small></h3>
       <div class="board-total">共 192 框<span>合计 <b id="stock-total"></b> 片</span></div>
@@ -28,14 +28,12 @@
       {% endfor %}
     </div>
     <footer class="board-report">
-      <div><b id="board-selection"></b><span id="board-sku"></span></div>
+      <div><b id="board-selection"></b><span id="board-sku" aria-live="polite"></span></div>
       <div>
-        <span id="board-phase"></span>
+        <span id="board-phase" role="status"></span>
         <button type="button" id="jump-bank" aria-controls="bank-map">右库 ↓</button>
         <small>模拟数据</small>
       </div>
     </footer>
   </section>
-  <button type="button" id="screen-glass" aria-label="放大货架旁的库存大屏" tabindex="-1"></button>
 </div>
-<button type="button" id="open-board" aria-expanded="false" aria-controls="stock-board">{{ icon("monitor") }}放大库存屏</button>
