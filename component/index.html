@@ -7,12 +7,14 @@
   <meta name="description" content="青岛物探机械工程有限公司提供板材、型材和标准料框分层存取设备。可在线查看取放演示，预约现场看样或洽谈渠道合作。">
   <style>{{ styles | safe }}</style>
 </head>
-<body data-product="{{ product }}">
+<body data-product="{{ product }}" data-view="{{ section }}">
   <div class="page" id="top">
     <main>
       {% from "icons.html" import icon %}
-      {% if product != "partners" %}{% include "hero.html" %}{% endif %}
-      {% if product == "partners" %}
+      {% if product in ["plates", "profiles", "materials"] %}{% include "hero.html" %}{% endif %}
+      {% if product == "home" %}
+        {% include "home.html" %}
+      {% elif product == "partners" %}
         {% include "partners.html" %}
       {% elif product == "materials" %}
         {% include "materials.html" %}
@@ -20,7 +22,7 @@
       <section class="demo-section" id="demo" aria-labelledby="demo-title">
         <div class="shell">
           <div class="section-heading">
-            <div><p class="overline" lang="en">Interactive Demo</p><h2 id="demo-title">{% if product == "profiles" %}型材取放演示{% else %}钢板取放演示{% endif %}</h2></div>
+            <div><h2 id="demo-title">{% if product == "profiles" %}型材取放演示{% else %}钢板取放演示{% endif %}</h2></div>
             <p>{% if product == "profiles" %}选择取料或放料，再点选层位。拖动模型可查看横杆换层和小车接架。{% else %}选好取放方式和货架，点选层位即可开始。拖动模型可查看交接细节。{% endif %}</p>
           </div>
           <div class="workspace">
@@ -88,7 +90,7 @@
       <section class="system-section" id="system" aria-labelledby="system-title">
         <div class="shell">
           <div class="section-heading">
-            <div><p class="overline" lang="en">System Design</p><h2 id="system-title">系统结构</h2></div>
+            <div><h2 id="system-title">系统结构</h2></div>
             <p>{% if product == "profiles" %}前端横杆按层插入。小车牵引活动架，行吊单独起吊型材。{% else %}从货架到中央工位，钢板始终由活动架承托，直到行车起吊。{% endif %}</p>
           </div>
           <div class="system-layout">
@@ -111,7 +113,7 @@
       <section class="patent-section" id="patent" aria-labelledby="patent-title">
         <div class="shell patent-layout">
           <header class="patent-intro">
-            <p class="overline" lang="en">Patent</p><h2 id="patent-title">专利授权</h2>
+            <h2 id="patent-title">专利授权</h2>
             <p class="patent-name">{{ patent.name }}</p>
             <p class="patent-type">国家知识产权局授予的实用新型专利</p>
           </header>
@@ -140,7 +142,7 @@
       <section class="about-section" id="about" aria-labelledby="about-title">
         <div class="shell contact-inner">
           <div>
-            <p class="overline" lang="en">Contact</p>
+            <p class="company-kicker">关于我们</p>
             <h2 id="about-title">青岛物探机械工程有限公司</h2>
             <p>公司入驻青岛国家大学科技园，面向制造企业提供板材、型材与标准料框分层存取设备。拥有「一种立体式板材存放架」和「一种立体式型材存取库」两项实用新型专利。</p>
           </div>
@@ -157,6 +159,7 @@
     <footer class="footer">
       <div class="shell footer-inner">
         <span><i class="signature" aria-hidden="true"></i>青岛物探机械</span>
+        <a data-route href="?product=partners" target="_blank" rel="noopener">渠道合作 {{ icon("link") }}</a>
         <a href="#top">返回顶部 {{ icon("up") }}</a>
       </div>
     </footer>

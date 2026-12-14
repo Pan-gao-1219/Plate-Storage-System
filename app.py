@@ -9,14 +9,15 @@ from streamlit import runtime
 from streamlit.components.v1 import html as legacy_iframe
 
 titles = {
+    "home": "首页",
     "plates": "板材库",
     "profiles": "型材库",
     "materials": "物料库",
     "partners": "渠道合作",
 }
-product = st.query_params.get("product", "plates")
+product = st.query_params.get("product", "home")
 if product not in titles:
-    product = "plates"
+    product = "home"
 
 patents = {
     "plates": {
@@ -30,12 +31,16 @@ patents = {
         "announcement": "CN 224603802 U",
     },
 }
-page_title = f"{titles[product]} | 青岛物探机械工程有限公司"
+section = st.query_params.get("view", "")
+if section not in ("demo", "patent", "films", "inventory"):
+    section = ""
+section_title = "工业立体仓储系统" if product == "home" else titles[product]
+page_title = f"{section_title} | 青岛物探机械工程有限公司"
 st.set_page_config(page_title=page_title, layout="wide")
 st.markdown(
     """
     <style>
-      [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: #1b2025; }
+      [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: #ffffff; }
       [data-testid="stHeader"], footer { display: none; }
       .block-container { max-width: none !important; padding: 0 !important; }
       .block-container [data-testid="stVerticalBlock"] { gap: 0; }
@@ -66,7 +71,9 @@ def media(name):
 header = templates.get_template("header.html").render(product=product, titles=titles)
 st.markdown(header, unsafe_allow_html=True)
 scripts = []
-if product != "partners":
+if product == "home":
+    scripts.append("home.js")
+elif product != "partners":
     scripts.extend(["depth.js", "scene.js"])
     if product == "profiles":
         scripts.append("profiles.js")
@@ -77,6 +84,8 @@ scripts.append("site.js")
 page = templates.get_template("index.html").render(
     product=product,
     title=page_title,
+    section=section,
+    patents=patents,
     patent=patents.get(product),
     media=media,
     styles=(assets / "style.css").read_text(encoding="utf-8"),

@@ -1,0 +1,78 @@
+{% set lineup = [
+  ('plates','板材库','工业立体仓储系统','为制造车间提供板材、型材和零件料框的分层存取设备。','钢板按规格分层平放，行车在第一层取放，减少为取下层板材反复倒垛。','plates.mp4'),
+  ('profiles','型材库','长型材分层存取','按层插入横杆，轨道小车牵出活动架，为长料起吊留出空间。','长料由活动架承托，小车牵出后行吊单独吊取，适合钢结构和型材加工车间。','profiles.mp4'),
+  ('materials','物料库','整层移出，单框取用','零件按规格分框，按框取用，可选配称重显示屏查看余量。','行吊或数控抓取机按框取料，可选配称重显示屏，查看物料规格和预计余量。','cnc.mp4')
+] %}
+<section class="showcase" aria-label="立体仓储设备" aria-roledescription="轮播">
+  <div class="showcase-images">
+    {% for key, name, headline, summary, intro, movie in lineup %}
+    <img src="{{ media('workshop-' ~ key ~ '.webp') }}" alt="{{ name }}应用场景示意" data-shot="{{ key }}" {% if loop.first %}fetchpriority="high"{% else %}aria-hidden="true" fetchpriority="low"{% endif %}>
+    {% endfor %}
+  </div>
+  <div class="shell showcase-inner">
+    <div class="showcase-copy" aria-live="polite">
+      {% for key, name, headline, summary, intro, movie in lineup %}
+      <div class="spotlight" data-key="{{ key }}" {% if not loop.first %}hidden{% endif %}>
+        <h1>{{ headline }}</h1>
+        <p>{{ summary }}</p>
+        <div class="spotlight-actions">
+          {% if loop.first %}<a class="primary-link" href="#products">选择设备 {{ icon('next') }}</a>{% else %}<a class="primary-link" href="?product={{ key }}" data-route target="_blank" rel="noopener">查看{{ name }} {{ icon('next') }}</a>{% endif %}
+          <button type="button" class="watch" data-source="{{ media(movie) }}">{{ icon("play") }}观看{{ name }}演示</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="showcase-nav">
+      <div class="showcase-switch" role="group" aria-label="切换产品">
+        {% for key, name, headline, summary, intro, movie in lineup %}
+        <button type="button" data-show="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span>{{ name }}</button>
+        {% endfor %}
+      </div>
+      <div class="showcase-more">
+        <small>场景示意</small>
+        <button type="button" data-direction="-1" aria-label="上一个产品">{{ icon('next') }}</button>
+        <button type="button" data-direction="1" aria-label="下一个产品">{{ icon('next') }}</button>
+      </div>
+    </div>
+  </div>
+  <div class="screening" hidden>
+    <video playsinline controls preload="none" aria-label="设备演示"></video>
+    <button type="button" aria-label="关闭演示">{{ icon('plus') }}</button>
+  </div>
+</section>
+<section class="catalog shell" id="products" aria-label="产品系列">
+  <div class="catalog-heading">
+    <h2>产品系列</h2>
+    <a href="#contact">咨询选型 {{ icon('next') }}</a>
+  </div>
+  <div class="product-row">
+    {% for key, name, headline, summary, intro, movie in lineup %}
+    <article>
+      <a class="product-link" data-route href="?product={{ key }}" target="_blank" rel="noopener">
+        <div class="machine"><img src="{{ media('brand-' ~ key ~ '.webp') }}" alt="{{ name }}三维整机图"></div>
+        <h3>{{ name }} {{ icon('next') }}</h3>
+      </a>
+      <p>{{ intro }}</p>
+      <a data-route class="inline-demo" href="?product={{ key }}&amp;view=demo" target="_blank" rel="noopener">{{ icon('box') }}三维交互演示</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+<section class="visit" id="visit">
+  <div class="shell visit-inner">
+    <div>
+      <h2>到现场，看钢板怎么取放。</h2>
+      <p>两台板材库样机可供现场演示。带上常用板材的规格、重量和车间尺寸，一起确定层位布置和吊装空间。</p>
+      <a href="#contact" class="primary-link">预约看样 {{ icon('next') }}</a>
+    </div>
+    <div class="credentials">
+      <h3>实用新型专利</h3>
+      {% for key, record in patents.items() %}
+      <a data-route href="?product={{ key }}&amp;view=patent" target="_blank" rel="noopener">
+        <img src="{{ media('patent-' ~ key ~ '-thumb.webp') }}" loading="lazy" alt="">
+        <span>{{ record.name }}<small>{{ record.number }}</small></span>{{ icon('link') }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

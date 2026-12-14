@@ -1,18 +1,16 @@
 {% if product == "plates" %}
   {% set product_name = "板材存放库" %}
-  {% set product_en = "Plate Storage System" %}
   {% set summary = "钢板按规格分层平放。选定层位后，中央液压升降架接出活动架，降至第一层，由行车取板或放板。" %}
   {% set gallery = [
     ("overview","整机","brand-plates.webp","两侧固定货架与中央升降架"),
     ("lift","吊装","brand-plates-lift.webp","行车在第一层吊离钢板")
   ] %}
   {% set specs = [
-    ("layers","演示布局","双侧各 6 层","#system"), ("lift","同步升降","8 个液压缸","#system"),
-    ("hoist","行车取放","中央第一层","#demo"), ("cert","技术资质","实用新型专利","#patent")
+    ("演示布局","双侧各 6 层","#system"), ("同步升降","8 个液压缸","#system"),
+    ("行车取放","中央第一层","#demo"), ("技术资质","实用新型专利","#patent")
   ] %}
 {% elif product == "profiles" %}
   {% set product_name = "型材库" %}
-  {% set product_en = "Profile Storage System" %}
   {% set summary = "按目标层插好黄色横杆，轨道小车托住活动架前端向外牵引。型材尾端让开上层后，由行吊单独吊离。" %}
   {% set gallery = [
     ("overview","整机","brand-profiles.webp","五层型材架与前端轨道小车"),
@@ -20,43 +18,47 @@
     ("lift","吊装","brand-profiles-lift.webp","行吊单独吊离型材")
   ] %}
   {% set specs = [
-    ("layers","演示布局","5 层存放架","#system"), ("rack","前端支承","可抽插横杆","#system"),
-    ("truck","活动架牵引","轨道小车","#demo"), ("cert","技术资质","实用新型专利","#patent")
+    ("演示布局","5 层存放架","#system"), ("前端支承","可抽插横杆","#system"),
+    ("活动架牵引","轨道小车","#demo"), ("技术资质","实用新型专利","#patent")
   ] %}
 {% else %}
   {% set product_name = "物料库" %}
-  {% set product_en = "Bin Storage System" %}
   {% set summary = "零件分框存储，整层料框降至第一层。数控行车只抓取指定料框，交接后送回原位，整层归库。" %}
   {% set gallery = [
     ("overview","整机","brand-materials.webp","双侧货架与中央绞盘升降平台"),
     ("action","移出","brand-materials-action.webp","整层移出，单框交接"), ("grab","抓取","cnc-grip.webp","夹爪扣住目标料框上沿")
   ] %}
   {% set specs = [
-    ("layers","演示布局","双侧各 6 层","#demo"), ("bin","单层框位","2 排 × 8 位","#demo"),
-    ("hoist","单框取放","吊取或抓取","#films"), ("monitor","选配功能","电子仓库","#inventory")
+    ("演示布局","双侧各 6 层","#demo"), ("单层框位","2 排 × 8 位","#demo"),
+    ("单框取放","吊取或抓取","#films"), ("选配功能","电子仓库","#inventory")
   ] %}
 {% endif %}
-<section class="hero" aria-labelledby="product-title">
-  <div class="hero-field">
-    <div class="shell hero-inner">
-      <div class="hero-copy">
-        <p class="overline" lang="en">{{ product_en }}</p>
-        <h1 id="product-title">{{ product_name }}</h1>
-        <p class="hero-description">{{ summary }}</p>
-        <div class="hero-actions">
-          <a class="primary-link" href="#demo">{{ icon("box") }}三维交互演示</a>
-          <a class="secondary-link" href="#films">{{ icon("play") }}观看视频</a>
-        </div>
+<section class="product-intro" aria-labelledby="product-title">
+  <div class="product-cover">
+    <img src="{{ media('workshop-' ~ product ~ '.webp') }}" alt="{{ product_name }}应用场景示意" fetchpriority="high">
+    <div class="shell product-heading">
+      <h1 id="product-title">{{ product_name }}</h1>
+      <p>{{ summary }}</p>
+      <div class="spotlight-actions">
+        <a class="primary-link" href="#demo">三维交互演示 {{ icon('next') }}</a>
+        <a class="watch" href="#films">{{ icon('play') }}观看视频</a>
       </div>
-      {% include "gallery.html" %}
+      <small>场景示意</small>
     </div>
   </div>
-  <nav class="shell specs" aria-label="设备特点与详情">
-    {% for glyph, name, value, dest in specs %}
-    <a href="{{ dest }}">
-      {{ icon(glyph) }}
-      <span><small>{{ name }}</small><strong>{{ value }}{% if loop.last %}{{ icon("link") }}{% endif %}</strong></span>
-    </a>
-    {% endfor %}
-  </nav>
+  <div class="shell overview">
+    {% include "gallery.html" %}
+    <div class="device-facts">
+      <h2>设备概览</h2>
+      <dl>
+        {% for name, value, dest in specs %}
+        <div>
+          <dt>{{ name }}</dt>
+          <dd>{% if loop.last %}<a href="{{ dest }}">{{ value }} {{ icon("next") }}</a>{% else %}{{ value }}{% endif %}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+      {% if product != 'materials' %}<a class="more-details" href="#system">查看结构说明 {{ icon("next") }}</a>{% endif %}
+    </div>
+  </div>
 </section>

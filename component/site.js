@@ -22,15 +22,40 @@ if (hostFrame) {
   };
   fitFrame();
   hostFrame.scrolling = "no";
-  const callLink = hostFrame.ownerDocument.querySelector(".site-contact");
-  if (callLink) {
-    callLink.onclick = event => {
+  const host = hostFrame.ownerDocument;
+  const menu = host.querySelector(".site-menu");
+  const links = host.querySelector(".site-products");
+  function toggleMenu(open) {
+    menu?.setAttribute("aria-expanded", String(open));
+    links?.classList.toggle("is-open",open);
+  }
+  if (menu) {
+    menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
+    links.onclick = () => toggleMenu(false);
+    const dismiss = event => {
+      if (event.key === "Escape") {
+        toggleMenu(false);
+        menu.focus();
+      }
+    };
+    menu.onkeydown = dismiss;
+    links.onkeydown = dismiss;
+    document.addEventListener("pointerdown", () => toggleMenu(false));
+  }
+  for (const [target, section] of [[".site-contact","contact"],["[data-about]","about"]]) {
+    const anchor = host.querySelector(target);
+    if (anchor) anchor.onclick = event => {
       event.preventDefault();
-      document.getElementById("contact").scrollIntoView({
+      toggleMenu(false);
+      document.getElementById(section).scrollIntoView({
         block: "center", behavior: reducedMotion.matches ? "instant" : "smooth"
       });
     };
   }
+  const view = document.body.dataset.view;
+  if (view) requestAnimationFrame(() => {
+    document.getElementById(view)?.scrollIntoView({behavior:"instant", block:"start"});
+  });
   new ResizeObserver(fitFrame).observe(page);
 }
 
@@ -115,15 +140,19 @@ if (document.getElementById("scene")) {
 
 }
 
-// The embedded page cannot navigate the top frame in a sandboxed Streamlit app.
-// Use the same product links as the masthead, with a new-tab fallback.
-for (const card of document.querySelectorAll(".selection-card")) {
-  card.addEventListener("click", event => {
+// Follow the same routes as the outer Streamlit navigation. New tabs still
+// work when the component cannot access the parent document.
+for (const link of document.querySelectorAll("[data-route]")) {
+  link.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const headerLinks = window.frameElement?.ownerDocument.querySelectorAll("[data-product-link]") || [];
-    const link = [...headerLinks].find(item => item.getAttribute("href") === card.getAttribute("href"));
-    if (!link) return;
+    const host = hostFrame?.ownerDocument;
+    const key = new URLSearchParams(link.getAttribute("href")).get("product");
+    const destination = host?.querySelector('[data-product-link="' + key + '"]');
+    if (!destination) return;
     event.preventDefault();
-    link.click();
+    const target = destination.cloneNode(false);
+    target.href = link.getAttribute("href");
+    target.target = "_self";
+    target.click();
   });
 }

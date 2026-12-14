@@ -1,6 +1,6 @@
 # 青岛物探机械 · 立体仓储设备
 
-Streamlit 产品网站包括板材库、型材库、物料库和渠道合作四页。页面使用本地图片与视频，三维模型由浏览器绘制，用户操作只改变当前页的演示状态。
+Streamlit 产品网站包括首页、板材库、型材库、物料库和渠道合作五页。页面使用本地图片与视频，三维模型由浏览器绘制，用户操作只改变当前页的演示状态。
 
 ## 本地运行
 
@@ -12,6 +12,12 @@ python -m streamlit run app.py
 ```
 
 Windows 安装依赖后也可以双击 `启动演示.cmd`。用终端输出的地址打开网站，默认是 <http://localhost:8501>。云端入口为 `app.py`。
+
+## 首页与演示入口
+
+首页可手动切换三个设备场景，手机支持左右滑动。点击「选择设备」查看三款设备的整机图，在产品系列中选择「三维交互演示」可直接进入操作区。各场景的演示视频按需播放，关闭后返回当前场景。
+
+可用 [板材取放](http://localhost:8501/?product=plates&view=demo)、[型材库专利](http://localhost:8501/?product=profiles&view=patent) 和 [电子仓库](http://localhost:8501/?product=materials&view=inventory) 直达指定内容。把地址中的 localhost:8501 换成已部署站点的域名即可分享。
 
 ## 产品演示
 
@@ -31,6 +37,6 @@ Windows 安装依赖后也可以双击 `启动演示.cmd`。用终端输出的�
 ## 维护
 
 - `app.py` 处理页面参数、专利数据、Jinja 模板和媒体注册。视频通过 Streamlit 媒体服务播放。
-- `component/index.html` 提供共享产品页框架，`hero.html`、`gallery.html` 和 `icons.html` 管理首屏、设备视图与图标，`materials.html` 与 `partners.html` 分别是物料库和合作内容。章节时间在 `films.html` 中。
+- `component/index.html` 提供页面框架，`header.html` 管理导航，`home.html` 与 `home.js` 管理首页，`hero.html`、`gallery.html` 和 `icons.html` 管理首屏、设备视图与图标，`materials.html` 与 `partners.html` 分别是物料库和合作内容。章节时间在 `films.html` 中。
 - `scene.js` 与 `depth.js` 提供三维绘制。板材和型材的控制在 `app.js`，型材运动在 `profiles.js`。物料库的动作和控制在 `materials.js`。
-- `component/media/` 只放展示用素材。`brand-*.webp` 为三维设备渲染图，同时用于首屏、视频封面及合作页面。公开证书图片已遮挡详细地址。渠道合作文档和原始图纸单独保管。
+- `component/media/` 只放展示用素材。`brand-*.webp` 为三维设备渲染图，用于产品系列、设备概览、视频封面及合作页面。`workshop-*.webp` 是 AI 生成的车间场景示意，页面已标注，不能作为实际交付照片。公开证书图片已遮挡详细地址。渠道合作文档和原始图纸单独保管。

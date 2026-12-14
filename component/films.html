@@ -17,7 +17,7 @@
 <section class="film-section" id="films" aria-labelledby="film-heading">
   <div class="shell">
     <div class="section-heading">
-      <div><p class="overline" lang="en">Product Film</p><h2 id="film-heading">{{ {'materials':'物料库','profiles':'型材库','plates':'板材库'}[product] }}操作视频</h2></div>
+      <div><h2 id="film-heading">{{ {'materials':'物料库','profiles':'型材库','plates':'板材库'}[product] }}操作视频</h2></div>
       {% if films|length > 1 %}
       <div class="film-switch" role="group" aria-label="选择物料库演示版本">
         {% for key, name, desc, chapters in films %}

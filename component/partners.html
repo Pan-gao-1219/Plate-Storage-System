@@ -1,27 +1,22 @@
-<section class="partners-intro">
-  <div class="shell partner-lead">
-    <div>
-      <p class="overline" lang="en">Channel Partners</p>
+<section class="product-intro">
+  <div class="product-cover">
+    <img src="{{ media('workshop-profiles.webp') }}" alt="型材存放车间场景示意" fetchpriority="high">
+    <div class="shell product-heading">
       <h1>立体仓储渠道合作</h1>
-      <p class="hero-description">面向钣金、桥架、钢结构和机械加工行业的合作伙伴。您引荐客户、协助洽谈，我们负责选型、报价、生产、安装和售后。</p>
-      <div class="hero-actions">
-        <a class="primary-link" href="#contact">洽谈合作 {{ icon('next') }}</a>
-        <a class="secondary-link" href="#process">了解合作流程</a>
+      <p>您引荐制造企业、协助洽谈，我们负责选型、报价、生产、安装和售后。</p>
+      <div class="spotlight-actions">
+        <a class="primary-link" href="#contact">洽谈合作 {{ icon("next") }}</a>
+        <a class="watch" href="#process">了解合作流程 {{ icon("next") }}</a>
       </div>
+      <small>场景示意</small>
     </div>
-    <aside>
-      {{ icon('rack') }}
-      <h2>预约看板材库实机</h2>
-      <p>两台板材库样机可预约现场看样。型材库和物料库可先查看下方取放演示。</p>
-      <a href="tel:+8618306376923">18306376923 <span>微信同号</span></a>
-    </aside>
   </div>
 </section>
 <section class="selection section-pad">
   <div class="shell">
     <div class="section-heading">
-      <div><p class="overline" lang="en">Product Selection</p><h2>按物料选择设备</h2></div>
-      <p>选择客户常用的物料，查看对应的三维取放演示。</p>
+      <div><h2>按物料选择设备</h2></div>
+      <p>可预约查看两台板材库样机。型材库和物料库可先看取放演示。</p>
     </div>
     <div class="selection-grid">
       {% for key, name, title, text in [
@@ -29,7 +24,7 @@
         ('profiles','型材库','长料混放，起吊空间有限','横杆插到目标层，小车托住活动架向外牵出，行吊再吊走型材。'),
         ('materials','物料库','零件按框存放，单框领用','整层降至第一层，行吊或数控抓取机提取指定料框，用完送回原位。')
       ] %}
-      <a class="selection-card" target="_blank" rel="noopener" href="?product={{ key }}">
+      <a class="selection-card" data-route target="_blank" rel="noopener" href="?product={{ key }}">
         <div class="selection-visual"><img src="{{ media('brand-' ~ key ~ '.webp') }}" alt="{{ name }}设备布局"></div>
         <div class="selection-copy">
           <h3>{{ name }} {{ icon('link') }}</h3>
@@ -44,7 +39,6 @@
 <section class="collaboration section-pad" id="process">
   <div class="shell partner-details">
     <div>
-      <p class="overline" lang="en">Partnership</p>
       <h2>合作流程</h2>
       <ol>
         <li><strong>报备需求</strong><p>提供客户名称、所在城市、物料类型和存取难点。双方确认项目归属、保护期和跟进分工。</p></li>
@@ -53,7 +47,6 @@
       </ol>
     </div>
     <div class="partner-faq">
-      <p class="overline" lang="en">FAQ</p>
       <h2>合作常见问题</h2>
       {% for question, answer in [
         ('第一次联系，准备什么？','准备一张堆放现状照片、物料长宽高和重量，以及每天大致取放次数。涉及客户现场的资料请先征得同意。'),

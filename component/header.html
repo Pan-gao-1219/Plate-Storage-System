@@ -1,49 +1,74 @@
 <style>
-  [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: #fff !important; }
-  [data-testid="stMarkdownContainer"]:has(.site-masthead) { margin-bottom: 0; }
-  .site-masthead { color: #0b2034; background: #fff; border-bottom: 1px solid #e0e6f0; }
+  [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: white !important; }
+  [data-testid="stMarkdownContainer"]:has(.site-masthead) { margin: 0; }
+  .site-masthead { position: relative; z-index: 4; background: white; font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif; }
   .site-masthead-inner {
-    width: min(89%, 1416px);
-    margin: auto; height: 80px;
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    width: min(88%, 1500px); margin: auto; display: flex; align-items: center;
+    justify-content: space-between; gap: 24px; height: 80px;
   }
-  .site-masthead-inner a { text-decoration: none !important; }
-  .site-masthead-inner a:focus-visible { outline: 3px solid #1857e3; outline-offset: 4px; }
-  .site-brand { display: inline-flex; align-items: center; gap: 16px; color: #0b2034 !important; width: fit-content; }
-  .site-brand-name { white-space: nowrap; line-height: 1.25; letter-spacing: .05em; font-size: 21px; font-weight: 800; }
-  .site-brand-name small { display: block; font-weight: 650; font-size: 9.8px; letter-spacing: .138em; margin-top: 2px; font-family: Arial,sans-serif; }
+  .site-masthead-inner a { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none !important; color: #111e2c !important; }
+  .site-masthead-inner a:focus-visible { outline: 3px solid #1764e9; outline-offset: 3px; }
+  .site-brand { margin-right: 2vw; gap: 15px; }
+  .site-brand-name { font-size: 21px; letter-spacing: .04em; font-weight: 750; line-height: 1.2; }
+  .site-brand-name small { display: block; font: 700 9.6px/1.25 Arial, sans-serif; margin-top: 3px; letter-spacing: .15em; }
   .site-brand-mark { display: flex; gap: 3px; margin-inline: 6px; transform: skewX(-20deg); }
-  .site-brand-mark i { width: 9px; height: 33px; background: #1857e3; }
-  .site-products { display: flex; align-items: stretch; gap: clamp(25px,3.6vw,64px); height: 100%; }
-  .site-products a { display: flex; align-items: center; position: relative; white-space: nowrap; color: #394c63 !important; font-size: 16px; font-weight: 550; }
-  .site-products a:hover, .site-products a[aria-current="page"] { color: #1857e3 !important; }
-  .site-products a[aria-current="page"]::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #1857e3; }
-  .site-contact { justify-self: end; display: inline-flex; align-items: center; gap: 16px; background: #0b2034; color: white !important; padding: 0 19px; font-size: 15px; font-weight: 600; min-height: 42px; border-radius: 6px; }
-  .site-contact:hover { background: #1857e3; }
-  .site-contact i { width: 11px; height: 11px; border-top: 1.7px solid; border-right: 1.7px solid; position: relative; }
-  .site-contact i:after { content: ""; position: absolute; top: -1px; right: 0; width: 14px; height: 1.6px; background: currentColor; transform: rotate(-45deg); transform-origin: 100% 50%; }
-  @media(max-width: 1040px) {
-    .site-masthead-inner { width: 92%; grid-template-columns: auto 1fr auto; gap: 22px; }
-    .site-products { justify-content: center; gap: 3vw; }
+  .site-brand-mark i { background: #095be7; width: 9px; height: 33px; }
+  .site-products { display: flex; align-items: stretch; align-self: stretch; gap: clamp(24px,2.9vw,48px); }
+  .site-products a { position: relative; padding: 0 1px; font-weight: 550; font-size: 16px; }
+  .site-products a::after { content: ""; position: absolute; bottom: 0; inset-inline: 0; height: 3px; background: #095be7; transform: scaleX(0); transition: transform .2s; }
+  .site-products a[aria-current], .site-products a:hover { color: #095be7 !important; }
+  .site-products a[aria-current]::after, .site-products a:hover::after { transform: scaleX(1); }
+  .site-inquire { display: flex; align-items: center; gap: clamp(18px,2.2vw,36px); }
+  .site-inquire .site-line { gap: 8px; letter-spacing: .035em; font-size: 16px; font-weight: 600; }
+  .site-line::before { content: ""; background: #19283c; width: 18px; height: 18px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' stroke-linejoin='round' fill='none'%3E%3Cpath d='M6 2h2l2 6-2.5 1.8a15 15 0 0 0 6.7 6.7L16 14l6 2v2a4 4 0 0 1-4.5 4A18 18 0 0 1 2 6.5 4 4 0 0 1 6 2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .site-inquire .site-contact { gap: 18px; color: white !important; background: #095be7; height: 43px; padding-inline: 20px; font-size: 15px; font-weight: 600; border-radius: 3px; }
+  .site-inquire .site-contact:hover { background:#0347c4; }
+  .site-contact i { position: relative; width: 10px; height: 10px; border-right: 1.5px solid; border-top: 1.5px solid; }
+  .site-contact i::after { content: ""; position: absolute; width: 13px; height: 1.5px; top: -1px; right: 0; background: currentColor; transform: rotate(-45deg); transform-origin: right; }
+  .site-menu { display: none; }
+  @media(max-width:1170px) {
+    .site-masthead-inner { width: 92%; height: 72px; }
+    .site-inquire .site-line { display: none; }
+    .site-products { gap: 2.7vw; }
   }
-  @media(max-width: 760px) {
-    .site-masthead-inner { width: calc(100% - 40px); grid-template-columns: 1fr auto; gap: 0; height: auto; }
-    .site-brand { padding: 15px 0 10px; gap: 10px; }
+  @media(max-width:905px) {
+    .site-brand { margin: 0; gap: 11px; }
+    .site-brand-name { font-size: 18px; }
+    .site-brand-name small { font-size: 8.2px; }
     .site-brand-mark { gap: 2px; }
-    .site-brand-mark i { width: 7px; height: 26px; }
-    .site-brand-name { font-size: 17px; }
-    .site-brand-name small { font-size: 8px; }
-    .site-contact { font-size: 13px; min-height: 34px; gap: 10px; padding: 0 12px; margin-top: 4px; }
-    .site-contact i { transform: scale(.82); }
-    .site-products { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; min-height: 43px; }
+    .site-brand-mark i { width: 7px; height: 28px; }
+    .site-masthead-inner { width: 93%; gap: 16px; }
     .site-products a { font-size: 14px; }
+    .site-inquire .site-contact { font-size: 14px; padding-inline: 13px; height: 39px; gap: 12px; }
+  }
+  @media(max-width:760px) {
+    .site-masthead-inner { width: calc(100% - 40px); height: 64px; }
+    .site-brand-name { font-size: 17px; }
+    .site-brand-name small { font-size: 7.75px; margin-top: 1px; }
+    .site-inquire { gap: 15px; }
+    .site-inquire .site-contact { height: 34px; padding-inline: 12px; font-size: 13px; }
+    .site-contact i { display: none; }
+    .site-menu { display: grid; place-content: center; background: transparent; border: 0; width: 32px; height: 40px; gap: 5px; cursor: pointer; padding: 0; }
+    .site-menu i { display: block; width: 23px; height: 2px; background: #0b1e36; }
+    .site-menu[aria-expanded=true] i:first-child { transform: translateY(7px) rotate(45deg); }
+    .site-menu[aria-expanded=true] i:nth-child(2) { opacity: 0; }
+    .site-menu[aria-expanded=true] i:last-child { transform: translateY(-7px) rotate(-45deg); }
+    .site-products { display: none; position: absolute; inset: 100% 0 auto; background: #fff; box-shadow: 0 15px 28px #071b3826; }
+    .site-products.is-open { display: grid; gap: 0; padding: 0 20px 16px; }
+    .site-products a { width: 100%; min-height: 50px; font-size: 16px; border-top: 1px solid #e8edf4; }
+    .site-products a::after { display:none; }
+  }
+  @media(max-width:350px) {
+    .site-masthead-inner { width: calc(100% - 28px); gap: 10px; }
+    .site-inquire { gap: 8px; }
+    .site-brand-name { font-size: 15px; }
+    .site-brand-name small { font-size: 6.8px; }
   }
 </style>
 <header class="site-masthead">
   <div class="site-masthead-inner">
-    <a class="site-brand" href="?product=plates" target="_self" aria-label="青岛物探机械首页"><span class="site-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="site-brand-name">青岛物探机械<small lang="en">WUTAN MACHINERY</small></span></a>
-    <nav class="site-products" aria-label="产品与合作">{% for key, label in titles.items() %}<a href="?product={{ key }}" target="_self" data-product-link="{{ key }}"{% if product == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-    <a class="site-contact" href="tel:+8618306376923">{{ "洽谈合作" if product == "partners" else "预约看样" }}<i aria-hidden="true"></i></a>
+    <a class="site-brand" href="?product=home" target="_self" aria-label="青岛物探机械首页"><span class="site-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="site-brand-name">青岛物探机械<small lang="en">WUTAN MACHINERY</small></span></a>
+    <nav class="site-products" id="main-products" aria-label="网站导航">{% for key, label in titles.items() %}<a href="?product={{ key }}" target="_self" data-product-link="{{ key }}"{% if product == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}<a href="#about" data-about>关于我们</a></nav>
+    <div class="site-inquire"><a class="site-line" href="tel:+8618306376923">183 0637 6923</a><a class="site-contact" href="tel:+8618306376923">{{ "洽谈合作" if product == "partners" else "预约看样" }}<i aria-hidden="true"></i></a><button type="button" class="site-menu" aria-label="导航菜单" aria-expanded="false" aria-controls="main-products"><i></i><i></i><i></i></button></div>
   </div>
 </header>
