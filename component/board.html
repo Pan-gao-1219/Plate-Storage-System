@@ -1,0 +1,41 @@
+<div class="board-mount" id="board-mount">
+  <section id="stock-board" aria-label="全库库存大屏" inert>
+    <header class="board-title">
+      <h3>全库库存<span>桥架连接片</span><small>型号 / 余量（片）</small></h3>
+      <div class="board-total">共 192 框<span>合计 <b id="stock-total"></b> 片</span></div>
+    </header>
+    <div class="board-map" id="bank-map" tabindex="-1">
+      {% for bank, name in [(-1, '左库'), (1, '右库')] %}
+      <section class="board-bank" aria-label="{{ name }}">
+        <div class="board-columns">
+          <h4>{{ name }}</h4>
+          {% for col in range(1,9) %}<span>{{ col }}</span>{% endfor %}
+        </div>
+        {% for floor in range(6,0,-1) %}
+        <div class="board-level">
+          <strong>{{ floor }}<small>层</small></strong>
+          {% for row, side in [(1,'后'),(0,'前')] %}
+          <span class="row-label">{{ side }}</span>
+          {% for col in range(8) %}
+          <button type="button" data-cell data-bank="{{ bank }}" data-floor="{{ floor }}" data-slot="{{ row*8+col }}" tabindex="-1">
+            <span class="part-code"></span><b></b>
+          </button>
+          {% endfor %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </div>
+    <footer class="board-report">
+      <div><b id="board-selection"></b><span id="board-sku"></span></div>
+      <div>
+        <span id="board-phase"></span>
+        <button type="button" id="jump-bank" aria-controls="bank-map">右库 ↓</button>
+        <small>模拟数据</small>
+      </div>
+    </footer>
+  </section>
+  <button type="button" id="screen-glass" aria-label="放大货架旁的库存大屏" tabindex="-1"></button>
+</div>
+<button type="button" id="open-board" aria-expanded="false" aria-controls="stock-board">{{ icon("monitor") }}放大库存屏</button>

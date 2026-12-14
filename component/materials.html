@@ -1,20 +1,22 @@
 <section class="demo-section" id="demo" aria-labelledby="demo-title">
   <div class="shell">
     <div class="section-heading">
-      <div><h2 id="demo-title">料框取放与库存显示</h2></div>
-      <p>选框查看规格和余量，点击屏幕里的金色料框可放大。料框到达交接位后，即可领用或补货。</p>
+      <div><h2 id="demo-title">物料库与库存大屏</h2></div>
+      <p>点击货架右侧的大屏，查看每层每框的型号和余量。点选屏上的库位，就能取出对应料框。</p>
     </div>
     <div class="workspace bin-workspace" id="inventory">
       <section class="viewer" aria-label="物料库三维模型">
         <div class="viewer-header">
           <h2 id="target"></h2>
+          <button type="button" id="close-board">返回货架</button>
           <div class="views" role="group" aria-label="视角">
             <button id="perspective" type="button" aria-pressed="true">斜视</button>
             <button id="front" type="button" aria-pressed="false">正视</button>
           </div>
         </div>
         <div class="stage">
-          <canvas id="scene" role="img" aria-label="开口料框装有分摞的桥架连接片，选中的金色料框随整层移出并单独交接"></canvas>
+          <canvas id="scene" role="img" aria-label="货架右侧立有全库库存大屏，金色料框随整层移出并单独交接"></canvas>
+          {% include "board.html" %}
           <div id="bin-focus" hidden>
             <canvas id="bin-enlarged" role="img" aria-label="所选料框内的桥架连接片"></canvas>
             <button type="button" id="close-focus">返回全景</button>

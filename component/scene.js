@@ -282,7 +282,8 @@ class Scene {
       : Math.max(20 + topExtent * scale, Math.min(
           height - 44 - groundExtent * scale, height * .52 + scale * 1.55,
         ));
-    const origin = [width / 2, originY];
+    const centerX = this.view.centerX ?? 0;
+    const origin = [width / 2 - centerX * right[0] * scale, originY + centerX * up[0] * scale];
     const project = point => [
       origin[0] + dot(point, right) * scale,
       origin[1] - dot(point, up) * scale,
@@ -300,8 +301,8 @@ class Scene {
     };
 
     if (gridLength) {
-      for (let y = -5; y <= 5; y++) polyline([[-gridLength, y, 0], [gridLength, y, 0]], "#9ebacc17");
-      for (let x = -gridLength; x <= gridLength; x += 2) polyline([[x, -5, 0], [x, 5, 0]], "#9ebacc17");
+      for (let y = -5; y <= 5; y++) polyline([[centerX-gridLength, y, 0], [centerX+gridLength, y, 0]], "#9ebacc17");
+      for (let x = centerX-gridLength; x <= centerX+gridLength; x += 2) polyline([[x, -5, 0], [x, 5, 0]], "#9ebacc17");
     }
     if (this.elevation > .02) {
       for (const [x, length] of shadows) {

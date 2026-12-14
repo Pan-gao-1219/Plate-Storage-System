@@ -7,6 +7,8 @@ const levelZ = floor => baseZ + .86 * (floor - 1);
 const offset = slot => [1.33 * (slot % 8 - 3.5), slot < 8 ? -.746 : .746];
 const handover = 41.25, finish = 68;
 Object.assign(colors, {
+  monitorStand: [69, 93, 119], monitorFoot: [34, 54, 72], monitorRim: [173, 197, 214],
+  monitorBlack: [5, 14, 21], powerLed: [53, 255, 177],
   binRim: [152, 186, 211], binSteel: [94, 134, 168], binGold: [255, 185, 45],
   zinc: [225, 235, 244], satin: [197, 213, 230], plateEdge: [105,133,154],
   glint: [249,252,255], slot: [44,62,85],
@@ -114,7 +116,48 @@ function loadTrays() {
 const selectedTray = () => loadedTrays.find(tray => tray.side === choice.bank && tray.floor === choice.floor);
 const selectedItem = () => selectedTray().items[choice.slot];
 
+
+// The screen sits clear of both the outermost rack and the crane's travel.
+const sign = {x:23.65, y:-.5, bottom:1.68, width:11.1, height:6.66};
+function addMonitor(mesh) {
+  const {x,y,bottom,width,height} = sign;
+  const middle = bottom + height/2;
+  const box = (dx, dy, dz, w, d, h, color) => addBox(mesh,x+dx,y+dy,dz,w,d,h,color);
+  for (const side of [-1,1]) {
+    const stand = side * 3.65;
+    box(stand, .26,.09,1.6,2.1,.18,"monitorFoot");
+    box(stand, .26,.245,.94,.97,.13,"monitorRim");
+    box(stand, .26,1.28,.52,.51,2.12,"monitorStand");
+    box(stand-.14,-.004,.85,.075,.023,1.12,"binRim");
+    for (const dx of [-.59,.59]) box(stand+dx,-.48,.215,.123,.126,.07,"steel");
+  }
+  box(0,.35,middle,width+.2,.6,height+.24,"monitorStand");
+  box(0,.13,middle-.07,width+.51,.26,height+.63,"monitorRim");
+  box(0,-.016,middle-.07,width+.42,.04,height+.53,"monitorFoot");
+  box(0,-.048,middle,width+.08,.04,height+.08,"monitorBlack");
+  box(0,-.052,bottom-.2,1.16,.018,.065,"binRim");
+  box(width/2-.32,-.052,bottom-.2,.19,.018,.085,"powerLed");
+}
+
+// The warehouse camera is orthographic. Project three corners to map the live
+// HTML display precisely onto the metal frame, including while rotating.
+function placeMonitor(project) {
+  if (!byId("stock-board").inert) return;
+  const {x,y,bottom,width,height} = sign;
+  const [left, top] = project([x-width/2,y-.07,bottom+height]);
+  const [right, high] = project([x+width/2,y-.07,bottom+height]);
+  const [, low] = project([x-width/2,y-.07,bottom]);
+  const mount = byId("board-mount");
+  const matrix = [(right-left)/1200,(high-top)/1200,0,(low-top)/720,left,top];
+  mount.style.transform = "matrix(" + matrix.join(",") + ")";
+  const [cx, cy] = project([x,y-.75,0]);
+  const trigger = byId("open-board");
+  trigger.style.left = cx + "px";
+  trigger.style.top = "min(" + (cy+12) + "px, 100% - 38px)";
+}
+
 const binFrame = [];
+addMonitor(binFrame);
 const loadedTrays = [];
 for (const side of [-1, 1]) {
   for (const y of [-1.65, 1.65]) {
@@ -139,6 +182,7 @@ class BinScene extends Scene {
   // The rear row can be fully occluded. Track the projected bin position even
   // when the rack is seen from the front, without drawing cargo through steel.
   drawMarker(ctx, {picked}, project, scale) {
+    placeMonitor(project);
     const [x, y] = project([picked[0], picked[1], picked[2] + binHeight/2]);
     const halfW = Math.max(9, scale*(.6*Math.cos(this.yaw) + .65*Math.abs(Math.sin(this.yaw))) + 2);
     const halfH = Math.max(7, .30*scale*Math.cos(this.elevation) + halfW*Math.sin(this.elevation) + 2);
@@ -194,17 +238,18 @@ class BinScene extends Scene {
 const byId = id => document.getElementById(id);
 const canvas = byId("scene");
 const scene = new BinScene(canvas, {
-  halfLength: 16.1, halfDepth: 3.8, height: 7.1, widthSpan: 35.7,
-  heightSpan: 12, gridLength: 17, shadows: [[-bay,5.25],[0,5.25],[bay,5.25]],
+  centerX: 6.7, halfLength: 22.85, halfDepth: 3.8, height: 8.65, widthSpan: 49,
+  heightSpan: 12, gridLength: 24, shadows: [[-bay,5.25],[0,5.25],[bay,5.25],[sign.x,5.7]],
 });
 const initialChoice = {bank:-1, floor:6, slot:6};
 let choice = {...initialChoice};
 let time = 8, destination = 8, paused = false, animation = 0, previous = 0;
-const controls = document.querySelectorAll("[data-bank],[data-floor],[data-slot]");
+const controls = document.querySelectorAll(".panel [data-bank],.panel [data-floor],.panel [data-slot]");
 const steps = [...document.querySelectorAll("#steps li")];
 const renderScene = () => scene.render(binPose(time, choice));
-const fullLabel = () => (choice.bank < 0 ? "左库" : "右库") + " " + choice.floor + " 层 · "
-  + (choice.slot < 8 ? "前排 " : "后排 ") + (choice.slot%8 + 1) + " 号";
+const binLabel = ({bank, floor, slot}) => (bank < 0 ? "左库" : "右库") + " " + floor + " 层 · "
+  + (slot < 8 ? "前排 " : "后排 ") + (slot%8 + 1) + " 号";
+const fullLabel = () => binLabel(choice);
 // Use the same bin geometry at a larger scale for inspecting the load.
 class BinDetail extends Scene {
   constructor(canvas) {
@@ -304,7 +349,7 @@ function refresh() {
   cancelAnimationFrame(animation);
   previous = 0;
   updatePanel();
-  updateInventoryLocation();
+  updateInventoryLocation(true);
   renderBinDetails();
   renderScene();
   if (!paused && time < destination) animation = requestAnimationFrame(tick);
@@ -334,5 +379,6 @@ byId("reset").onclick = () => {
   paused = false;
   refresh();
 };
+wireStockBoard();
 loadTrays();
 refresh();

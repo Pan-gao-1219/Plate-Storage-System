@@ -42,9 +42,9 @@ function setReading(id, value) {
   if (el.textContent !== String(value)) el.textContent = value;
 }
 
-function updateInventoryLocation() {
+function updateInventoryLocation(force = false) {
   const text = (paused ? "暂停 · " : "") + inventoryLocation(time, time < destination);
-  if (byId("bin-state").textContent === text) return;
+  if (!force && byId("bin-state").textContent === text) return;
   const atDock = time >= 40 && time < 42.68;
   const travelling = time >= 13.77 && time < 62.53;
   setReading("bin-state", text);
@@ -53,6 +53,7 @@ function updateInventoryLocation() {
   setReading("on-shelf", loadedTrays.length * selectedTray().items.length - onTray);
   setReading("in-transit", onTray - Number(atDock));
   setReading("at-dock", Number(atDock));
+  updateStockBoard(travelling, atDock);
 }
 
 function updateBinReading() {
@@ -77,4 +78,110 @@ function changeStock(direction) {
   item.net = next * item.grams;
   selectedTray().mesh = null;
   refresh();
+}
+
+// The rack-side monitor and the enlarged view share the same 192 buttons.
+// The original bank, floor and slot identify a bin throughout the transfer.
+const stockCells = [...document.querySelectorAll("#stock-board [data-cell]")].map(button => {
+  const {bank, floor, slot} = button.dataset;
+  return {button, bank:+bank, floor:+floor, slot:+slot,
+    code:button.querySelector(".part-code"), count:button.querySelector("b")};
+});
+
+function updateStockBoard(travelling, atDock) {
+  const locked = time < destination || time === handover;
+  let sum = 0;
+  for (const cell of stockCells) {
+    const {button, bank, floor, slot} = cell;
+    const tray = loadedTrays.find(t => t.side === bank && t.floor === floor);
+    const item = tray.items[slot];
+    const count = pieceCount(item);
+    sum += count;
+    const onTray = bank === choice.bank && floor === choice.floor;
+    const active = onTray && slot === choice.slot;
+    const state = active && atDock ? "dock" : onTray && travelling ? "moving" : "rack";
+    if (cell.item !== item || cell.amount !== count) {
+      cell.item = item;
+      cell.amount = count;
+      cell.code.textContent = item.sku;
+      cell.count.textContent = count;
+      button.dataset.model = item.sku;
+      const label = binLabel(cell) + " · 桥架连接片 " + item.sku + " · " + count + " 片";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+    }
+    if (cell.active !== active) {
+      if (active && !byId("stock-board").inert) revealBank(button.closest(".board-bank"));
+      button.setAttribute("aria-pressed", String(active));
+      button.tabIndex = active ? 0 : -1;
+      cell.active = active;
+    }
+    if (button.dataset.state !== state) button.dataset.state = state;
+    if (button.disabled !== locked) button.disabled = locked;
+  }
+  setReading("stock-total", sum.toLocaleString("zh-CN"));
+  setReading("board-selection", fullLabel());
+  const item = selectedItem();
+  setReading("board-sku", item.sku + " · " + pieceCount(item) + " 片 · " + (item.net / 1000).toFixed(1) + " kg");
+  setReading("board-phase", byId("bin-state").textContent);
+}
+
+// Small displays stack the two banks in the same scrollable map.
+function revealBank(bank) {
+  const map = byId("bank-map");
+  if (map.scrollHeight > map.clientHeight) map.scrollTop = bank.offsetTop;
+}
+
+function showStockBoard(open) {
+  const station = byId("inventory");
+  const board = byId("stock-board");
+  if (open) showDetail(false);
+  station.classList.toggle("board-open", open);
+  byId("open-board").setAttribute("aria-expanded", String(open));
+  board.inert = !open;
+  if (open) {
+    const cell = board.querySelector('[aria-pressed="true"]');
+    revealBank(cell.closest(".board-bank"));
+    byId("close-board").focus({preventScroll:true});
+  } else {
+    byId("bank-map").scrollTop = 0;
+    renderScene();
+    renderBinDetails();
+    byId("open-board").focus({preventScroll:true});
+  }
+  station.querySelector(".viewer").scrollIntoView({block:"nearest",behavior:"instant"});
+}
+
+function wireStockBoard() {
+  const map = byId("bank-map");
+  const [left, right] = map.querySelectorAll(".board-bank");
+  const showingRight = () => map.scrollTop > (map.scrollHeight - map.clientHeight) / 2;
+  map.onscroll = () => setReading("jump-bank", showingRight() ? "左库 ↑" : "右库 ↓");
+  byId("jump-bank").onclick = () => revealBank(showingRight() ? left : right);
+  byId("screen-glass").onclick = byId("open-board").onclick = () => showStockBoard(true);
+  byId("close-board").onclick = () => showStockBoard(false);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !byId("stock-board").inert) showStockBoard(false);
+  });
+  for (const {button, bank, floor, slot} of stockCells) {
+    button.onclick = () => {
+      if (time < destination || time === handover) return;
+      choice = {bank, floor, slot};
+      time = destination = 8;
+      refresh();
+    };
+    button.onkeydown = event => {
+      const delta = {ArrowUp:-16, ArrowDown:16, ArrowLeft:-1, ArrowRight:1}[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const row = (6 - floor) * 2 + (slot < 8 ? 1 : 0);
+      const column = (bank === 1 ? 8 : 0) + slot%8;
+      const index = row * 16 + column + delta;
+      if (index < 0 || index >= 192 || (Math.abs(delta) === 1 && Math.floor(index/16) !== row)) return;
+      const next = stockCells.find(c => c.bank === (index%16 < 8 ? -1 : 1)
+        && c.floor === 6 - Math.floor(index/32) && c.slot === (Math.floor(index/16)%2 ? 0 : 8) + index%8);
+      next.button.click();
+      next.button.focus();
+    };
+  }
 }
