@@ -1,13 +1,23 @@
 """Streamlit entry point for the storage systems product site."""
 
 from base64 import b64encode
-from html import escape
 from pathlib import Path
 
 import streamlit as st
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from streamlit import runtime
 from streamlit.components.v1 import html as legacy_iframe
 
-product = "profiles" if st.query_params.get("product") == "profiles" else "plates"
+titles = {
+    "plates": "板材库",
+    "profiles": "型材库",
+    "materials": "物料库",
+    "partners": "渠道合作",
+}
+product = st.query_params.get("product", "plates")
+if product not in titles:
+    product = "plates"
+
 patents = {
     "plates": {
         "name": "一种立体式板材存放架",
@@ -20,7 +30,7 @@ patents = {
         "announcement": "CN 224603802 U",
     },
 }
-page_title = "型材库 | Profile Storage System" if product == "profiles" else "板材存放库 | Plate Storage System"
+page_title = f"{titles[product]} | 青岛物探机械工程有限公司"
 st.set_page_config(page_title=page_title, layout="wide")
 st.markdown(
     """
@@ -36,26 +46,40 @@ st.markdown(
 )
 
 assets = Path(__file__).resolve().parent / "component"
-header = (assets / "header.html").read_text(encoding="utf-8")
-active_link = f'data-product-link="{product}"'
-st.markdown(header.replace(active_link, f'{active_link} aria-current="page"'), unsafe_allow_html=True)
-page = (assets / "index.html").read_text(encoding="utf-8")
-for field, value in patents[product].items():
-    page = page.replace("{{patent_" + field + "}}", escape(value))
-page = page.replace("{{product}}", product)
-page = page.replace('<body data-product="plates">', f'<body data-product="{product}">')
-page = page.replace("<title>板材存放库 | Plate Storage System</title>", f"<title>{page_title}</title>")
-styles = (assets / "style.css").read_text(encoding="utf-8")
-page = page.replace('<link rel="stylesheet" href="./style.css">', f"<style>{styles}</style>")
-for filename in ("depth.js", "scene.js", "profiles.js", "app.js"):
-    script = (assets / filename).read_text(encoding="utf-8")
-    page = page.replace(f'<script src="./{filename}"></script>', f"<script>{script}</script>")
-for image in (assets / "media").glob("*.webp"):
-    source = f'src="./media/{image.name}"'
-    if source not in page:
-        continue
-    encoded = b64encode(image.read_bytes()).decode("ascii")
-    page = page.replace(source, f'src="data:image/webp;base64,{encoded}"')
+templates = Environment(
+    loader=FileSystemLoader(assets),
+    autoescape=True,
+    undefined=StrictUndefined,
+)
+
+
+def media(name):
+    path = assets / "media" / name
+    if path.suffix == ".mp4":
+        # Register with Streamlit so the browser can stream and seek on demand.
+        manager = runtime.get_instance().media_file_mgr
+        return manager.add(str(path), "video/mp4", f"film-{name}")
+    encoded = b64encode(path.read_bytes()).decode("ascii")
+    return f"data:image/webp;base64,{encoded}"
+
+
+header = templates.get_template("header.html").render(product=product, titles=titles)
+st.markdown(header, unsafe_allow_html=True)
+scripts = []
+if product != "partners":
+    scripts.extend(["depth.js", "scene.js"])
+    if product == "profiles":
+        scripts.append("profiles.js")
+    scripts.append("materials.js" if product == "materials" else "app.js")
+scripts.append("site.js")
+page = templates.get_template("index.html").render(
+    product=product,
+    title=page_title,
+    patent=patents.get(product),
+    media=media,
+    styles=(assets / "style.css").read_text(encoding="utf-8"),
+    scripts=[(assets / name).read_text(encoding="utf-8") for name in scripts],
+)
 
 if hasattr(st, "iframe"):
     st.iframe(page, height=840)

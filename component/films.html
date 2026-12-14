@@ -1,0 +1,42 @@
+{% if product == 'materials' %}
+  {% set films = [
+    ('cnc','数控抓取 · 68 秒','绞盘提升整层，数控行车抓取单框。',[
+      (0,'整机与目标框位'),(7.75,'第六层移出，降至一层'),(23.75,'抓取前排第 7 框'),(41.25,'从交接位放回原位'),(55.17,'整层回库，空平台复位')]),
+    ('bins','标准料框 · 46.5 秒','整层降到第一层，行吊吊取单框。',[
+      (0,'两侧货架与中央平台'),(5,'接出整层活动架'),(15,'降至第一层'),(18,'吊出单框'),(23.8,'单框放回'),(32,'活动架归库')])
+  ] %}
+{% elif product == 'plates' %}
+  {% set films = [('plates','一层吊装 · 59.5 秒','八个液压缸同步升降，取板和放板都在第一层进行。',[
+    (0,'整机布局与取板层'),(7.5,'钢板移出，降至一层'),(14,'第一层吊走钢板'),
+    (21.5,'空架归层'),(28,'放板入库，接出空架'),(38,'空架降至一层，行车放板'),(48,'带板升回目标层')])] %}
+{% else %}
+  {% set films = [('profiles','轨道小车 · 54 秒','按目标层插杆，小车接架，行吊取放型材。',[
+    (0,'存放架与轨道小车'),(4.3,'抽出横杆，换层插入'),(13,'小车靠近，托住前端'),
+    (22.8,'沿轨道牵出活动架'),(29.2,'行吊吊离型材'),(40.6,'反向放回型材'),(47.7,'活动架归位')])] %}
+{% endif %}
+<section class="film-section" id="films" aria-labelledby="film-heading">
+  <div class="shell">
+    <div class="section-heading">
+      <h2 id="film-heading">{{ {'materials':'物料库','profiles':'型材库','plates':'板材库'}[product] }}操作视频</h2>
+      {% if films|length > 1 %}
+      <div class="film-switch" role="group" aria-label="选择物料库演示版本">
+        {% for key, name, desc, chapters in films %}
+          <button type="button" data-film="{{ key }}" aria-controls="film-{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>
+        {% endfor %}
+      </div>
+      {% else %}<p>{{ films[0][1] }}</p>{% endif %}
+    </div>
+    {% for key, name, desc, chapters in films %}
+    <article class="film" id="film-{{ key }}"{% if not loop.first %} hidden{% endif %}>
+      <video controls playsinline preload="metadata" aria-label="{{ name }}" poster="{{ media('storage-system.webp' if key == 'plates' else key ~ '-overview.webp') }}" src="{{ media(key ~ '.mp4') }}">请用支持 MP4 播放的浏览器打开。</video>
+      <div class="chapters">
+        <h3>分段观看</h3>
+        <p>{{ desc }}</p>
+        {% for start, label in chapters %}
+        <button type="button" data-time="{{ start }}"{% if loop.first %} aria-current="true"{% endif %}><span>00:{{ '%02d'|format(start|int) }}</span>{{ label }}</button>
+        {% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>

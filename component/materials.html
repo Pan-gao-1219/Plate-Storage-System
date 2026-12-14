@@ -1,0 +1,92 @@
+<section class="hero" aria-labelledby="product-title">
+  <div class="shell hero-inner">
+    <div class="hero-copy">
+      <h1 id="product-title">物料库</h1>
+      <p class="product-name" lang="en">Bin Storage System</p>
+      <p class="hero-description">平台将整层料框降至第一层，数控行车单独抓取指定料框。交接完成后，料框放回原位，整层归库。</p>
+      <div class="hero-actions">
+        <a class="primary-link" href="#demo"><i class="play-icon" aria-hidden="true"></i>选择框位演示</a>
+        <a class="detail-link" href="#films">观看视频</a>
+        <a class="detail-link" href="#contact">联系我们</a>
+      </div>
+    </div>
+    {% set gallery = [("overview","整机","cnc-overview.webp","两侧存放料框，中央平台升降"),("grab","抓取","cnc-grip.webp","夹爪扣住目标料框上沿")] %}
+    {% include "gallery.html" %}
+  </div>
+  <dl class="shell specs" aria-label="演示设备布局">
+    <div><dt>演示布局</dt><dd>两侧各 6 层</dd></div>
+    <div><dt>单层框位</dt><dd>2 排 × 8 位</dd></div>
+    <div><dt>取框方式</dt><dd>吊取 / 抓取</dd></div>
+  </dl>
+</section>
+<section class="demo-section" id="demo" aria-labelledby="demo-title">
+  <div class="shell">
+    <div class="section-heading">
+      <h2 id="demo-title">单框取放演示</h2>
+      <p>选择货架、层位和框号。金色标出目标料框，拖动模型可以查看后排。</p>
+    </div>
+    <div class="workspace">
+      <section class="viewer" aria-label="物料库三维模型">
+        <div class="viewer-header">
+          <h2 id="target"></h2>
+          <div class="views" role="group" aria-label="视角">
+            <button id="perspective" type="button" aria-pressed="true">斜视</button>
+            <button id="front" type="button" aria-pressed="false">正视</button>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas id="scene" role="img" aria-label="料框随整层出库，单框在第一层交接并放回原位"></canvas>
+        </div>
+        <div class="viewer-footer">
+          <div class="legend">
+            <span><i class="bin-yellow"></i>目标框</span><span><i class="bin-rust"></i>活动架</span>
+            <span><i class="bin-green"></i>升降平台</span><span><i class="bin-blue"></i>抓取机</span>
+          </div>
+          <span class="drag-hint">拖动旋转视角</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="controls-heading">
+        <div class="panel-heading"><h2 id="controls-heading">选择料框</h2><span class="remaining">数控抓取</span></div>
+        <div class="mode-picker" role="group" aria-label="货架">
+          <button type="button" data-bank="-1">左侧货架</button>
+          <button type="button" data-bank="1">右侧货架</button>
+        </div>
+        <div class="bin-levels" role="group" aria-label="选择层位">
+          {% for i in range(1,7) %}<button type="button" data-floor="{{ i }}">{{ i }} 层</button>{% endfor %}
+        </div>
+        {% for row, title in [(1,'后排'),(0,'前排')] %}
+        <div class="bin-row" role="group" aria-label="{{ title }}">
+          <span>{{ title }}</span>
+          {% for col in range(8) %}
+          <button type="button" data-slot="{{ row*8+col }}" aria-label="{{ title }}第 {{ col+1 }} 位">{{ col+1 }}</button>
+          {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="operation">
+          <div class="status-line" role="status"><span class="status-dot"></span><strong id="status"></strong></div>
+          <p id="detail" class="detail"></p>
+          <progress id="progress" max="60" value="0" aria-label="演示进度"></progress>
+        </div>
+        <button type="button" class="bin-run" id="run">取出料框</button>
+        <div class="actions">
+          <button type="button" id="pause" disabled>暂停演示</button>
+          <button type="button" id="reset">重置演示</button>
+        </div>
+      </section>
+    </div>
+    <section class="process">
+      <h2>从货架到交接位</h2>
+      <ol id="steps">
+        {% for name, detail in [
+          ('平台对层','四组绞盘通过钢索将空平台送至目标层。'),
+          ('整层移出','活动架横移到平台，整层降至第一层。'),
+          ('单框交接','夹爪提取金色料框，另外 15 框留在架上。'),
+          ('原位放回','抓取机把料框送回空位，落稳后松爪。'),
+          ('整层归库','抓取头退出后，活动架归层，空平台回到一层。')
+        ] %}<li><span>{{ name }}</span><small>{{ detail }}</small></li>{% endfor %}
+      </ol>
+    </section>
+    <p class="demo-note">演示模型共 192 个框位。实际层数、框位及载荷按料框规格和现场条件确定。</p>
+  </div>
+</section>
+{% include "films.html" %}

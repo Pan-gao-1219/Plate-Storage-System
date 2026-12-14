@@ -22,17 +22,17 @@
   .site-products a:hover, .site-products a[aria-current="page"] { color: #14252f !important; }
   .site-products a[aria-current="page"]::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #ad7429; }
   @media (max-width: 650px) {
-    .site-masthead-inner { width: calc(100% - 36px); min-height: 56px; gap: 6px; }
-    .site-brand { gap: 7px; font-size: 15px; }
+    .site-masthead-inner { width: calc(100% - 32px); flex-direction: column; gap: 0; }
+    .site-brand { padding: 12px 0 2px; gap: 7px; font-size: 15px; }
     .site-brand-mark { width: 27px; height: 27px; gap: 2px; }
     .site-brand-mark i { width: 14px; }
-    .site-products { gap: 12px; }
+    .site-products { gap: 5px; justify-content: space-between; min-height: 45px; }
     .site-products a { font-size: 14px; }
   }
 </style>
 <header class="site-masthead">
   <div class="site-masthead-inner">
-    <a class="site-brand" href="?product=plates" target="_self" aria-label="存放系统首页"><span class="site-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>工业存放系统</span></a>
-    <nav class="site-products" aria-label="产品导航"><a href="?product=plates" target="_self" data-product-link="plates">板材存放库</a><a href="?product=profiles" target="_self" data-product-link="profiles">型材库</a></nav>
+    <a class="site-brand" href="?product=plates" target="_self" aria-label="存放系统首页"><span class="site-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>青岛物探机械</span></a>
+    <nav class="site-products" aria-label="产品与合作">{% for key, label in titles.items() %}<a href="?product={{ key }}" target="_self" data-product-link="{{ key }}"{% if product == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
   </div>
 </header>

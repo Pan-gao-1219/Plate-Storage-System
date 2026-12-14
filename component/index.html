@@ -3,52 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>板材存放库 | Plate Storage System</title>
-  <meta name="description" content="面向钢板等大型板材的分层存放系统。了解货架布局和中央液压工位，在线演示取出和放入钢板。">
-  <link rel="stylesheet" href="./style.css">
+  <title>{{ title }}</title>
+  <meta name="description" content="青岛物探机械工程有限公司提供板材、型材和标准料框分层存取设备。可在线查看取放演示，预约现场看样或洽谈渠道合作。">
+  <style>{{ styles | safe }}</style>
 </head>
-<body data-product="plates">
+<body data-product="{{ product }}">
   <div class="page" id="top">
     <main>
+      {% if product == "partners" %}
+        {% include "partners.html" %}
+      {% elif product == "materials" %}
+        {% include "materials.html" %}
+      {% else %}
       <section class="hero" aria-labelledby="product-title">
         <div class="shell hero-inner">
           <div class="hero-copy">
+            {% if product == "profiles" %}
+            <h1 id="product-title">型材库</h1>
+            <p class="product-name" lang="en">Profile Storage System</p>
+            <p class="hero-description">人工将黄色横杆插到目标层。轨道小车托住活动架前端，沿轨道向外牵引。型材尾端让开上层后，行吊单独吊走型材。</p>
+            {% else %}
             <h1 id="product-title">板材存放库</h1>
             <p class="product-name" lang="en">Plate Storage System</p>
             <p class="hero-description">钢板在两侧分层平放。中央升降架从选定层接出活动架，降至第一层后，由行车取板或放板。</p>
+            {% endif %}
             <div class="hero-actions">
               <a class="primary-link" href="#demo"><i class="play-icon" aria-hidden="true"></i>操作三维演示</a>
-              <a class="detail-link" href="#system">查看结构</a>
+              <a class="detail-link" href="#films">观看视频</a>
               <a class="detail-link" href="#patent">专利证书</a>
               <a class="detail-link" href="#contact">联系我们</a>
             </div>
           </div>
-          <figure class="hero-image">
-            <div class="hero-media" id="equipment-gallery">
-              <img data-pose="overview" src="./media/storage-system.webp" width="1440" height="630" alt="左右两组货架与中央液压升降架的整机布局">
-              <img data-pose="lift" src="./media/lifting-station.webp" width="1120" height="624" alt="行车从中央第一层吊起钢板，空活动架仍在升降架上" hidden>
-            </div>
-            <figcaption class="gallery-bar">
-              <span class="gallery-caption" aria-live="polite">左右货架与中央工位</span>
-              <span class="gallery-controls" role="group" aria-label="设备图集">
-                <button type="button" data-gallery="overview" aria-controls="equipment-gallery" aria-pressed="true">整机</button>
-                <button type="button" data-gallery="lift" aria-controls="equipment-gallery" aria-pressed="false">吊装</button>
-              </span>
-            </figcaption>
-          </figure>
+          {% if product == "profiles" %}
+            {% set gallery = [("overview","存储","profiles-overview.webp","五层型材架与前端轨道小车"),("transfer","转运","profiles-transfer.webp","小车接架，活动架沿滚轮退出"),("lift","吊装","profiles-lift.webp","行吊单独吊离型材")] %}
+          {% else %}
+            {% set gallery = [("overview","整机","storage-system.webp","两侧固定货架与中央升降架"),("lift","吊装","lifting-station.webp","行车在第一层吊走钢板")] %}
+          {% endif %}
+          {% include "gallery.html" %}
         </div>
         <dl class="shell specs" aria-label="演示设备布局">
-          <div><dt>固定货架</dt><dd>左右两组</dd></div>
+          {% if product == "profiles" %}<div><dt>演示层位</dt><dd>5 层</dd></div>
+          <div><dt>前端支承</dt><dd>可抽插横杆</dd></div>
+          <div><dt>活动架牵引</dt><dd>轨道小车</dd></div>{% else %}<div><dt>固定货架</dt><dd>左右两组</dd></div>
           <div><dt>存放层位</dt><dd>每侧 6 层</dd></div>
-          <div><dt>行车取放工位</dt><dd>中央第一层</dd></div>
+          <div><dt>行车取放工位</dt><dd>中央第一层</dd></div>{% endif %}
         </dl>
       </section>
 
       <section class="demo-section" id="demo" aria-labelledby="demo-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="demo-title">钢板取放演示</h2>
-            <p>选好取放方式和货架，点选层位即可开始。拖动模型可查看交接细节。</p>
+            <h2 id="demo-title">{% if product == "profiles" %}型材取放演示{% else %}钢板取放演示{% endif %}</h2>
+            <p>{% if product == "profiles" %}选择取料或放料，再点选层位。拖动模型可查看横杆换层和小车接架。{% else %}选好取放方式和货架，点选层位即可开始。拖动模型可查看交接细节。{% endif %}</p>
           </div>
           <div class="workspace">
             <section class="viewer" aria-labelledby="viewer-heading">
@@ -60,14 +66,14 @@
                 </div>
               </div>
               <div class="stage" id="stage">
-                <canvas id="scene" role="img" aria-label="左右各六层货架，中间是液压升降架。可拖动旋转视角。">此浏览器无法显示设备动画。</canvas>
+                <canvas id="scene" role="img" aria-label="{% if product == "profiles" %}五层型材架、带抽插横杆的轨道小车和行吊。可拖动旋转视角。{% else %}左右各六层货架，中间是液压升降架。可拖动旋转视角。{% endif %}">此浏览器无法显示设备动画。</canvas>
               </div>
               <div class="viewer-footer">
                 <div class="legend" aria-label="构件图例">
                   <span><i class="rack"></i>固定架</span>
-                  <span><i class="tray"></i>活动架</span>
-                  <span><i class="lift"></i>升降架</span>
-                  <span><i class="plate"></i>板材</span>
+                  <span>{% if product == "profiles" %}<i class="profile-carrier"></i>活动架{% else %}<i class="tray"></i>活动架{% endif %}</span>
+                  <span>{% if product == "profiles" %}<i class="cart"></i>小车</span><span><i class="bin-yellow"></i>横杆{% else %}<i class="lift"></i>升降架{% endif %}</span>
+                  <span>{% if product == "profiles" %}<i class="plate"></i>型材{% else %}<i class="plate"></i>板材{% endif %}</span>
                 </div>
                 <span class="drag-hint">拖动旋转视角</span>
               </div>
@@ -75,12 +81,12 @@
 
             <section class="panel" aria-labelledby="controls-heading">
               <div class="panel-heading">
-                <h2 id="controls-heading">取放板控制</h2>
+                <h2 id="controls-heading">{% if product == "profiles" %}型材取放控制{% else %}取放板控制{% endif %}</h2>
                 <span id="remaining" class="remaining"></span>
               </div>
               <div class="mode-picker" role="group" aria-label="作业方式">
-                <button type="button" data-mode="take" aria-pressed="true">取出钢板</button>
-                <button type="button" data-mode="place" aria-pressed="false">放入钢板</button>
+                <button type="button" data-mode="take" aria-pressed="true">{% if product == "profiles" %}取出型材{% else %}取出钢板{% endif %}</button>
+                <button type="button" data-mode="place" aria-pressed="false">{% if product == "profiles" %}放入型材{% else %}放入钢板{% endif %}</button>
               </div>
               <div class="sides" role="group" aria-label="货架">
                 <button type="button" data-side="left" aria-pressed="true">左侧货架</button>
@@ -104,67 +110,73 @@
             </section>
           </div>
           <section class="process" aria-labelledby="process-heading">
-            <h2 id="process-heading">取板流程</h2>
+            <h2 id="process-heading">{% if product == "profiles" %}取料流程{% else %}取板流程{% endif %}</h2>
             <ol id="steps"></ol>
           </section>
-          <p class="demo-note">三维模型用于说明设备结构和取放原理。</p>
+          <p class="demo-note">{% if product == "profiles" %}黄色横杆可人工抽出换层，同层连续作业时留在原孔位。{% else %}三维模型用于说明设备结构和取放原理。{% endif %}</p>
         </div>
       </section>
 
+      {% include "films.html" %}
       <section class="system-section" id="system" aria-labelledby="system-title">
         <div class="shell">
           <div class="section-heading">
             <h2 id="system-title">系统结构</h2>
-            <p>从货架到中央工位，钢板始终由活动架承托，直到行车起吊。</p>
+            <p>{% if product == "profiles" %}前端横杆按层插入。小车牵引活动架，行吊单独起吊型材。{% else %}从货架到中央工位，钢板始终由活动架承托，直到行车起吊。{% endif %}</p>
           </div>
           <div class="system-layout">
             <figure class="system-image">
-              <img src="./media/tray-handoff.webp" width="1100" height="565" alt="蓝灰色活动架从固定架移出，前端搭上中央升降架">
-              <figcaption>活动架前端与中央工位对接</figcaption>
+              <img src="{{ media('profiles-transfer.webp' if product == 'profiles' else 'tray-handoff.webp') }}" width="1100" height="565" alt="{% if product == "profiles" %}轨道小车以横杆托住型材活动架前端{% else %}蓝灰色活动架从固定架移出，前端搭上中央升降架{% endif %}">
+              <figcaption>{% if product == "profiles" %}小车托住前端，后端仍由货架滚轮支承{% else %}活动架前端与中央工位对接{% endif %}</figcaption>
             </figure>
             <dl class="components">
-              <div><dt>固定架</dt><dd>左右货架分别支承六层活动架，让钢板分层平放。</dd></div>
+              {% if product == "profiles" %}<div><dt>固定架与滚轮</dt><dd>滚轮支承活动架，限制外移行程，让后端始终留在货架上。</dd></div>
+              <div><dt>活动架</dt><dd>承托长型材，随小车移出。型材沿滚轮向外移动，尾端让开上层后即可起吊。</dd></div>
+              <div><dt>轨道小车与横杆</dt><dd>人工把黄色横杆插到对应层，小车靠近货架，微抬横杆接住前端，再沿轨道退出。</dd></div>{% else %}<div><dt>固定架</dt><dd>左右货架分别支承六层活动架，让钢板分层平放。</dd></div>
               <div><dt>活动架</dt><dd>承托钢板横移至中央工位。取板后空架归层，放板后带板归层。</dd></div>
-              <div><dt>液压升降架</dt><dd>前后各 4 个液压缸同步升降。中央滚轮在选定层接架，平台在第一层停稳，供行车取板、放板。</dd></div>
+              <div><dt>液压升降架</dt><dd>前后各 4 个液压缸同步升降。中央滚轮在选定层接架，平台在第一层停稳，供行车取板、放板。</dd></div>{% endif %}
             </dl>
           </div>
         </div>
       </section>
+      {% endif %}
+      {% if patent %}
       <section class="patent-section" id="patent" aria-labelledby="patent-title">
         <div class="shell patent-layout">
           <header class="patent-intro">
             <h2 id="patent-title">专利授权</h2>
-            <p class="patent-name">{{patent_name}}</p>
+            <p class="patent-name">{{ patent.name }}</p>
             <p class="patent-type">国家知识产权局授予的实用新型专利</p>
           </header>
           <div class="patent-record">
             <dl class="patent-facts">
               <div><dt>专利权人</dt><dd>青岛物探机械工程有限公司</dd></div>
               <div><dt>授权公告日</dt><dd><time datetime="2026-08-07">2026 年 8 月 7 日</time></dd></div>
-              <div><dt>专利号</dt><dd class="patent-id">{{patent_number}}</dd></div>
-              <div><dt>授权公告号</dt><dd class="patent-id">{{patent_announcement}}</dd></div>
+              <div><dt>专利号</dt><dd class="patent-id">{{ patent.number }}</dd></div>
+              <div><dt>授权公告号</dt><dd class="patent-id">{{ patent.announcement }}</dd></div>
             </dl>
             <details class="patent-proof">
               <summary>
-                <img class="patent-thumb" src="./media/patent-{{product}}-thumb.webp" width="144" height="204" alt="" loading="lazy">
+                <img class="patent-thumb" src="{{ media('patent-' ~ product ~ '-thumb.webp') }}" width="144" height="204" alt="" loading="lazy">
                 <span class="patent-proof-label">实用新型专利证书</span>
                 <span class="patent-toggle"><span class="when-closed">查看大图</span><span class="when-open">收起大图</span><i aria-hidden="true"></i></span>
               </summary>
               <figure>
-                <img class="patent-full" src="./media/patent-{{product}}.webp" width="1786" height="2526" loading="lazy" alt="《{{patent_name}}》实用新型专利证书，专利号 {{patent_number}}">
+                <img class="patent-full" src="{{ media('patent-' ~ product ~ '.webp') }}" width="1786" height="2526" loading="lazy" alt="《{{ patent.name }}》实用新型专利证书，专利号 {{ patent.number }}">
                 <figcaption>证书展示图已隐去详细地址。</figcaption>
               </figure>
             </details>
           </div>
         </div>
       </section>
+      {% endif %}
       <section class="about-section" id="about" aria-labelledby="about-title">
         <div class="shell">
-          <h2 id="about-title">关于我们</h2>
+          <h2 id="about-title">{{ '联系合作' if product == 'partners' else '关于我们' }}</h2>
           <div>
-            <p>青岛物探机械工程有限公司入驻青岛国家大学科技园，面向制造企业提供板材与型材分层存取设备。公司拥有「一种立体式板材存放架」和「一种立体式型材存取库」两项实用新型专利。</p>
+            <p>青岛物探机械工程有限公司入驻青岛国家大学科技园，面向制造企业提供板材、型材与标准料框分层存取设备。公司拥有「一种立体式板材存放架」和「一种立体式型材存取库」两项实用新型专利。</p>
             <address class="company-contact" id="contact">
-              <span>联系电话</span>
+              <span>咨询与看样</span>
               <a class="detail-link" href="tel:+8618306376923">18306376923</a>
               <span>微信同号</span>
             </address>
@@ -174,14 +186,11 @@
     </main>
     <footer class="footer">
       <div class="shell footer-inner">
-        <span><strong class="footer-name">板材存放库</strong> <span class="footer-english" lang="en">Plate Storage System</span></span>
+        <span><strong class="footer-name">青岛物探机械工程有限公司</strong></span>
         <a href="#top">返回顶部</a>
       </div>
     </footer>
   </div>
-  <script src="./depth.js"></script>
-  <script src="./scene.js"></script>
-  <script src="./profiles.js"></script>
-  <script src="./app.js"></script>
+  {% for script in scripts %}<script>{{ script | safe }}</script>{% endfor %}
 </body>
 </html>
