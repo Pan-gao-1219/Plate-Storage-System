@@ -8,7 +8,7 @@ const offset = slot => [1.33 * (slot % 8 - 3.5), slot < 8 ? -.746 : .746];
 const handover = 41.25, finish = 68;
 Object.assign(colors, {
   binRim: [158, 181, 196], binWell: [91, 120, 142], binGold: [255, 185, 45],
-  frame: [68, 115, 151], orange: [209, 99, 56], green: [59, 171, 124], teal: [36, 188, 196],
+  frame: [68, 115, 151], binTray: [51, 113, 231], green: [59, 171, 124], teal: [36, 188, 196],
 });
 
 function binPose(t, {bank, floor, slot}) {
@@ -41,12 +41,12 @@ function binPose(t, {bank, floor, slot}) {
 function addBin(mesh, x, y, z, gold = false) {
   const shade = gold ? "binGold" : "steel";
   addBox(mesh, x, y, z + binHeight/2, 1.2, 1.30, binHeight, shade);
-  addBox(mesh, x, y, z + binHeight + .002, 1.065, 1.16, .004, gold ? "profileCarrier" : "binWell");
+  addBox(mesh, x, y, z + binHeight + .002, 1.065, 1.16, .004, gold ? "marker" : "binWell");
   addBox(mesh, x, y - .655, z + .36, .51, .015, .105, gold ? "rail" : "binRim");
 }
 
 function addBinTray(mesh, x, z, skip = -1) {
-  addBox(mesh, x, 0, z + bed/2, 10.65, 3.06, bed, "orange");
+  addBox(mesh, x, 0, z + bed/2, 10.65, 3.06, bed, "binTray");
   for (let slot = 0; slot < 16; ++slot) {
     if (slot === skip) continue;
     const [dx, dy] = offset(slot);

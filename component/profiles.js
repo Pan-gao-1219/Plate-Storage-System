@@ -240,7 +240,7 @@ function addProfileCrane(mesh, crane) {
 
 const fixedProfileMesh = [];
 addProfileRack(fixedProfileMesh);
-colors.frameBlue = [65,129,162];
+colors.frameBlue = [74,165,197];
 colors.yellowBar = [255,204,39];
 for (const y of [-1.25,1.25]) addBox(fixedProfileMesh, -3.84, y, .03, 10.20, .15, .06, "roller");
 const profileCarrierMesh = makeCarrier("profileCarrier");

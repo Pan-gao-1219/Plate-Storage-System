@@ -13,21 +13,21 @@ const roofBeamHeight = .105;
 const rackTop = GEOMETRY.heights.at(-1) + GEOMETRY.plateBase + GEOMETRY.plateThickness + .20 + roofBeamHeight / 2;
 
 const colors = {
-  rack: [85, 102, 114],
-  rail: [69, 83, 96],
-  tray: [82, 131, 158],
-  selected: [102, 160, 187],
-  lift: [137, 156, 163],
-  steel: [188, 203, 213],
+  rack: [112, 145, 183],
+  rail: [73, 100, 136],
+  tray: [51, 113, 231],
+  selected: [81, 183, 255],
+  lift: [98, 186, 202],
+  steel: [210, 227, 245],
   piston: [169, 193, 207],
   roller: [152, 170, 180],
-  hoist: [133, 147, 152],
+  hoist: [255, 185, 55],
   cable: [185, 204, 214],
   marker: [233, 177, 90],
-  profileStand: [164, 86, 72],
-  profileCarrier: [180, 127, 62],
-  profileSelected: [227, 170, 94],
-  profileSteel: [166, 188, 200],
+  profileStand: [208, 139, 41],
+  profileCarrier: [51, 113, 231],
+  profileSelected: [77, 190, 255],
+  profileSteel: [210, 227, 245],
 };
 
 const boxSides = [

@@ -1,14 +1,14 @@
 <figure class="hero-image">
   <div class="hero-media" id="equipment-gallery">
     {% for pose, label, filename, caption in gallery %}
-    <img data-pose="{{ pose }}" src="{{ media(filename) }}" alt="{{ caption }}"{% if not loop.first %} hidden{% endif %}>
+      <img data-pose="{{ pose }}" src="{{ media(filename) }}" alt="{{ caption }}"{% if not loop.first %} hidden{% endif %}>
     {% endfor %}
   </div>
   <figcaption class="gallery-bar">
     <span class="gallery-caption" aria-live="polite">{{ gallery[0][3] }}</span>
-    <span class="gallery-controls" role="group" aria-label="设备图集">
+    <span class="gallery-controls" role="group" aria-label="切换设备视图">
       {% for pose, label, filename, caption in gallery %}
-      <button type="button" data-gallery="{{ pose }}" aria-controls="equipment-gallery" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+        <button type="button" data-gallery="{{ pose }}" aria-controls="equipment-gallery" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
       {% endfor %}
     </span>
   </figcaption>

@@ -17,7 +17,7 @@
 <section class="film-section" id="films" aria-labelledby="film-heading">
   <div class="shell">
     <div class="section-heading">
-      <h2 id="film-heading">{{ {'materials':'物料库','profiles':'型材库','plates':'板材库'}[product] }}操作视频</h2>
+      <div><p class="overline" lang="en">Product Film</p><h2 id="film-heading">{{ {'materials':'物料库','profiles':'型材库','plates':'板材库'}[product] }}操作视频</h2></div>
       {% if films|length > 1 %}
       <div class="film-switch" role="group" aria-label="选择物料库演示版本">
         {% for key, name, desc, chapters in films %}
@@ -28,12 +28,15 @@
     </div>
     {% for key, name, desc, chapters in films %}
     <article class="film" id="film-{{ key }}"{% if not loop.first %} hidden{% endif %}>
-      <video controls playsinline preload="metadata" aria-label="{{ name }}" poster="{{ media('storage-system.webp' if key == 'plates' else key ~ '-overview.webp') }}" src="{{ media(key ~ '.mp4') }}">请用支持 MP4 播放的浏览器打开。</video>
+      <div class="player">
+        <video controls playsinline preload="metadata" aria-label="{{ name }}" {% if key == 'bins' %}poster="{{ media('bins-overview.webp') }}"{% else %}data-poster="{{ {'cnc':'action','plates':'lift','profiles':'transfer'}[key] }}"{% endif %} src="{{ media(key ~ '.mp4') }}">请用支持 MP4 播放的浏览器打开。</video>
+        <button class="play-cover" type="button" aria-label="播放{{ name }}"><span>{{ icon("play") }}播放演示</span></button>
+      </div>
       <div class="chapters">
         <h3>分段观看</h3>
         <p>{{ desc }}</p>
         {% for start, label in chapters %}
-        <button type="button" data-time="{{ start }}"{% if loop.first %} aria-current="true"{% endif %}><span>00:{{ '%02d'|format(start|int) }}</span>{{ label }}</button>
+        <button type="button" data-time="{{ start }}"{% if loop.first %} aria-current="true"{% endif %}><span>00:{{ '%02d'|format(start|int) }}</span>{{ label }}{{ icon("right") }}</button>
         {% endfor %}
       </div>
     </article>

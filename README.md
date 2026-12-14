@@ -31,6 +31,6 @@ Windows 安装依赖后也可以双击 `启动演示.cmd`。用终端输出的�
 ## 维护
 
 - `app.py` 处理页面参数、专利数据、Jinja 模板和媒体注册。视频通过 Streamlit 媒体服务播放。
-- `component/index.html` 提供共享产品页框架，`materials.html` 与 `partners.html` 分别是物料库和合作内容。章节时间在 `films.html` 中。
+- `component/index.html` 提供共享产品页框架，`hero.html`、`gallery.html` 和 `icons.html` 管理首屏、设备视图与图标，`materials.html` 与 `partners.html` 分别是物料库和合作内容。章节时间在 `films.html` 中。
 - `scene.js` 与 `depth.js` 提供三维绘制。板材和型材的控制在 `app.js`，型材运动在 `profiles.js`。物料库的动作和控制在 `materials.js`。
-- `component/media/` 只放展示用素材。公开证书图片已遮挡详细地址。渠道合作文档和原始图纸单独保管。
+- `component/media/` 只放展示用素材。`brand-*.webp` 为三维设备渲染图，同时用于首屏、视频封面及合作页面。公开证书图片已遮挡详细地址。渠道合作文档和原始图纸单独保管。

@@ -22,6 +22,15 @@ if (hostFrame) {
   };
   fitFrame();
   hostFrame.scrolling = "no";
+  const callLink = hostFrame.ownerDocument.querySelector(".site-contact");
+  if (callLink) {
+    callLink.onclick = event => {
+      event.preventDefault();
+      document.getElementById("contact").scrollIntoView({
+        block: "center", behavior: reducedMotion.matches ? "instant" : "smooth"
+      });
+    };
+  }
   new ResizeObserver(fitFrame).observe(page);
 }
 
@@ -50,11 +59,23 @@ for (const button of filmButtons) {
 }
 for (const panel of document.querySelectorAll(".film")) {
   const video = panel.querySelector("video");
+  const cover = panel.querySelector(".play-cover");
+  // Reuse the gallery render without sending a second copy of it in the iframe.
+  const poster = [...pictures].find(picture => picture.dataset.pose === video.dataset.poster);
+  if (poster) video.poster = poster.src;
+  function showControls() {
+    video.controls = true;
+    cover.hidden = true;
+  }
+  video.controls = false;
+  cover.addEventListener("click", () => video.play().catch(showControls));
+  video.addEventListener("play", showControls);
+  video.addEventListener("error", showControls);
   const chapters = [...panel.querySelectorAll("[data-time]")];
   for (const chapter of chapters) {
     chapter.addEventListener("click", () => {
       video.currentTime = Number(chapter.dataset.time);
-      video.play().catch(() => { /* Native controls remain available on playback restrictions. */ });
+      video.play().catch(showControls);
     });
   }
   video.addEventListener("timeupdate", () => {

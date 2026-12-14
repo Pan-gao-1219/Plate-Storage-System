@@ -1,54 +1,67 @@
 <section class="partners-intro">
-  <div class="shell partners-head">
+  <div class="shell partner-lead">
     <div>
-      <p class="eyebrow">青岛物探机械工程有限公司</p>
+      <p class="overline" lang="en">Channel Partners</p>
       <h1>立体仓储渠道合作</h1>
-      <p>如果您服务于钣金、桥架、钢结构或机械加工企业，欢迎带着具体的车间存取难题来聊。您负责引荐客户，我们负责选型、报价、生产、安装和售后。</p>
+      <p class="hero-description">面向钣金、桥架、钢结构和机械加工行业的合作伙伴。您引荐客户、协助洽谈，我们负责选型、报价、生产、安装和售后。</p>
       <div class="hero-actions">
-        <a class="primary-link" href="#contact">洽谈合作</a>
-        <a class="detail-link" href="#process">了解合作流程</a>
+        <a class="primary-link" href="#contact">洽谈合作 {{ icon('next') }}</a>
+        <a class="secondary-link" href="#process">了解合作流程</a>
       </div>
     </div>
     <aside>
+      {{ icon('rack') }}
       <h2>预约看板材库实机</h2>
-      <p>已有两台板材库样机，可提前联系安排现场看样。型材库和物料库可先看取放演示。</p>
-      <a class="detail-link" href="tel:+8618306376923">18306376923</a>　微信同号
+      <p>两台板材库样机可预约现场看样。型材库和物料库可先查看下方取放演示。</p>
+      <a href="tel:+8618306376923">18306376923 <span>微信同号</span></a>
     </aside>
   </div>
 </section>
-<section class="selection">
+<section class="selection section-pad">
   <div class="shell">
-    <div class="section-heading"><h2>从客户要取的物料开始</h2><p>选一类相近的工况，打开对应的三维演示。</p></div>
+    <div class="section-heading">
+      <div><p class="overline" lang="en">Product Selection</p><h2>按物料选择设备</h2></div>
+      <p>选择客户常用的物料，查看对应的三维取放演示。</p>
+    </div>
     <div class="selection-grid">
-      {% for key, name, image, question, description in [
-        ('plates','板材库','storage-system.webp','取一张板，要先搬开上面的板？','按规格分层平放，选中的活动架降至第一层，行车在中央取放钢板。'),
-        ('profiles','型材库','profiles-overview.webp','长料混放，吊取时上方受挡？','人工把横杆插到目标层，小车托住活动架向外牵出，行吊再吊走型材。'),
-        ('materials','物料库','cnc-overview.webp','零件分框存放，只想取其中一框？','整层降至第一层，选用行吊或数控抓取机提取一框，用完送回原位。')
+      {% for key, name, title, text in [
+        ('plates','板材库','下层钢板取用频繁','按规格分层平放。选中的活动架降至第一层，行车在中央取放钢板。'),
+        ('profiles','型材库','长料混放，起吊空间有限','横杆插到目标层，小车托住活动架向外牵出，行吊再吊走型材。'),
+        ('materials','物料库','零件按框存放，单框领用','整层降至第一层，行吊或数控抓取机提取指定料框，用完送回原位。')
       ] %}
       <a class="selection-card" target="_blank" rel="noopener" href="?product={{ key }}">
-        <img src="{{ media(image) }}" alt="{{ name }}设备布局">
-        <div><h3>{{ name }} <span>查看演示 ↗</span></h3>
-          <strong>{{ question }}</strong><p>{{ description }}</p></div>
+        <div class="selection-visual"><img src="{{ media('brand-' ~ key ~ '.webp') }}" alt="{{ name }}设备布局"></div>
+        <div class="selection-copy">
+          <h3>{{ name }} {{ icon('link') }}</h3>
+          <strong>{{ title }}</strong>
+          <p>{{ text }}</p>
+        </div>
       </a>
       {% endfor %}
     </div>
   </div>
 </section>
-<section class="collaboration" id="process">
-  <div class="shell partners-head">
+<section class="collaboration section-pad" id="process">
+  <div class="shell partner-details">
     <div>
-      <h2>一起推进一个项目</h2>
+      <p class="overline" lang="en">Partnership</p>
+      <h2>合作流程</h2>
       <ol>
-        <li><strong>报备需求</strong><p>提供客户名称、城市、物料类型和存取难点。双方确认项目归属、保护期和跟进分工。</p></li>
-        <li><strong>看样与选型</strong><p>您协调技术交流，我们结合物料尺寸、单件重量、车间净高、通道和吊装条件提出方案。</p></li>
-        <li><strong>报价与交付</strong><p>公司核价并对接合同、生产、安装和售后，双方按约定跟进回款及结算。</p></li>
+        <li><strong>报备需求</strong><p>提供客户名称、所在城市、物料类型和存取难点。双方确认项目归属、保护期和跟进分工。</p></li>
+        <li><strong>看样与选型</strong><p>您协调技术交流，我们结合物料规格、重量、厂房净高、通道和吊装条件提出方案。</p></li>
+        <li><strong>签约与交付</strong><p>公司核价并对接合同、生产、安装和售后，双方按约定跟进回款及结算。</p></li>
       </ol>
     </div>
     <div class="partner-faq">
-      <h2>合作前常见问题</h2>
-      <details open><summary>第一次联系，准备什么？</summary><p>一张堆放现状照片、常用物料的长宽高和重量、每天大致取放次数即可。涉及客户现场的资料请先征得同意。</p></details>
-      <details><summary>如何估算项目价格？</summary><p>需要结合层数、载荷、场地、取放方式和自动化配置核算。具体金额以现场评估后的书面报价为准。</p></details>
-      <details><summary>引荐和成交如何结算？</summary><p>区分有效线索奖励和签单回款提成。具体认定、比例、回款节点及客户保护期由双方提前书面确认。</p></details>
+      <p class="overline" lang="en">FAQ</p>
+      <h2>合作常见问题</h2>
+      {% for question, answer in [
+        ('第一次联系，准备什么？','准备一张堆放现状照片、物料长宽高和重量，以及每天大致取放次数。涉及客户现场的资料请先征得同意。'),
+        ('如何估算项目价格？','需要结合层数、载荷、场地、取放方式和自动化配置核算。具体金额以现场评估后的书面报价为准。'),
+        ('引荐和成交如何结算？','有效线索奖励、签单回款提成分别核算。具体认定、比例、回款节点及客户保护期由双方提前书面确认。')
+      ] %}
+      <details{% if loop.first %} open{% endif %}><summary>{{ question }}{{ icon('plus') }}</summary><p>{{ answer }}</p></details>
+      {% endfor %}
     </div>
   </div>
 </section>
