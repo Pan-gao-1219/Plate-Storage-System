@@ -1,0 +1,29 @@
+<section class="inventory" id="inventory" aria-labelledby="inventory-title">
+  <div class="shell inventory-layout">
+    <div>
+      <h2 id="inventory-title">电子仓库</h2>
+      <p>每个料框绑定物料名称和规格。选配称重传感器和显示屏后，领用或补货时，屏幕可自动更新剩余件数。</p>
+      <p class="inventory-note">以同规格桥架连接片为例，扣除空框重量后，按抽样测得的单片重量估算件数。</p>
+    </div>
+    <div class="inventory-screen">
+      <div class="inventory-header">
+        <span>左库 6 层 · 前排 7 号框</span>
+        <span>模拟数据</span>
+      </div>
+      <div class="inventory-reading">
+        <div>
+          <h3>桥架连接片</h3>
+          <p>规格　LJ-100</p>
+        </div>
+        <div class="inventory-quantity" aria-live="polite" aria-atomic="true">
+          <span>预计剩余</span>
+          <strong id="piece-count">360</strong> 片
+        </div>
+      </div>
+      <div class="inventory-footer">
+        <span>净重 <b id="net-weight">43.2</b> kg　单重 120 g</span>
+        <button type="button" id="sample-issue">模拟领用 10 片</button>
+      </div>
+    </div>
+  </div>
+</section>
