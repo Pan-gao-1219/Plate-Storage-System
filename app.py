@@ -77,9 +77,10 @@ elif product != "partners":
     scripts.extend(["depth.js", "scene.js"])
     if product == "profiles":
         scripts.append("profiles.js")
-    scripts.append("materials.js" if product == "materials" else "app.js")
     if product == "materials":
-        scripts.append("inventory.js")
+        scripts.extend(["inventory.js", "materials.js"])
+    else:
+        scripts.append("app.js")
 scripts.append("site.js")
 page = templates.get_template("index.html").render(
     product=product,

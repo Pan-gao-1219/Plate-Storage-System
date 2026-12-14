@@ -275,10 +275,13 @@ class Scene {
     const { halfLength, halfDepth, widthSpan, heightSpan, gridLength, shadows } = this.view;
     const groundExtent = halfLength * Math.abs(up[0]) + halfDepth * Math.abs(up[1]);
     const topExtent = groundExtent + this.view.height * ce;
-    const scale = Math.min(width / widthSpan, height / heightSpan, (height - 64) / (groundExtent + topExtent));
-    const originY = Math.max(20 + topExtent * scale, Math.min(
-      height - 44 - groundExtent * scale, height * .52 + scale * 1.55,
-    ));
+    // Detail views frame a single object, without the label and ground margins.
+    const scale = Math.min(width / widthSpan, height / heightSpan,
+      this.view.centered ? Infinity : (height - 64) / (groundExtent + topExtent));
+    const originY = this.view.centered ? (height + this.view.height * ce * scale) / 2
+      : Math.max(20 + topExtent * scale, Math.min(
+          height - 44 - groundExtent * scale, height * .52 + scale * 1.55,
+        ));
     const origin = [width / 2, originY];
     const project = point => [
       origin[0] + dot(point, right) * scale,
@@ -296,8 +299,10 @@ class Scene {
       ctx.stroke();
     };
 
-    for (let y = -5; y <= 5; y++) polyline([[-gridLength, y, 0], [gridLength, y, 0]], "#9ebacc17");
-    for (let x = -gridLength; x <= gridLength; x += 2) polyline([[x, -5, 0], [x, 5, 0]], "#9ebacc17");
+    if (gridLength) {
+      for (let y = -5; y <= 5; y++) polyline([[-gridLength, y, 0], [gridLength, y, 0]], "#9ebacc17");
+      for (let x = -gridLength; x <= gridLength; x += 2) polyline([[x, -5, 0], [x, 5, 0]], "#9ebacc17");
+    }
     if (this.elevation > .02) {
       for (const [x, length] of shadows) {
         const [sx, screenY] = project([x, 0, 0]);
@@ -323,6 +328,7 @@ class Scene {
       }
     }
     this.meshRenderer.draw(ctx, width, height);
+    this.drawMarker?.(ctx, state, project, scale);
 
     if (state.alignGuide) {
       const x = Math.sign(GEOMETRY.rackX[state.target.side]);

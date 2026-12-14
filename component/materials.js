@@ -7,7 +7,9 @@ const levelZ = floor => baseZ + .86 * (floor - 1);
 const offset = slot => [1.33 * (slot % 8 - 3.5), slot < 8 ? -.746 : .746];
 const handover = 41.25, finish = 68;
 Object.assign(colors, {
-  binRim: [158, 181, 196], binWell: [91, 120, 142], binGold: [255, 185, 45],
+  binRim: [152, 186, 211], binSteel: [94, 134, 168], binGold: [255, 185, 45],
+  zinc: [225, 235, 244], satin: [197, 213, 230], plateEdge: [105,133,154],
+  glint: [249,252,255], slot: [44,62,85],
   frame: [68, 115, 151], binTray: [51, 113, 231], green: [59, 171, 124], teal: [36, 188, 196],
 });
 
@@ -38,30 +40,83 @@ function binPose(t, {bank, floor, slot}) {
   return {bank, floor, slot, deck, x, z, gx, gy, gz, grip, picked};
 }
 
-function addBin(mesh, x, y, z, gold = false) {
-  const shade = gold ? "binGold" : "steel";
-  addBox(mesh, x, y, z + binHeight/2, 1.2, 1.30, binHeight, shade);
-  addBox(mesh, x, y, z + binHeight + .002, 1.065, 1.16, .004, gold ? "marker" : "binWell");
-  addBox(mesh, x, y - .655, z + .36, .51, .015, .105, gold ? "rail" : "binRim");
-}
+// Open-front bins have a shallow retaining lip and a full-height reinforced rim.
+// Full stacks stop at .558, below the .590 rim and the gripper crossbar.
+function addBin(mesh, x, y, z, item, gold = false, detail = false) {
+  const shade = gold ? "binGold" : "binSteel";
+  const trim = gold ? "hoist" : "binRim";
+  const box = (cx, cy, cz, w, d, h, color) =>
+    addBox(mesh, x+cx, y+cy, z+cz, w, d, h, color);
+  box(0, 0, .037, 1.2, 1.30, .074, shade);
+  box(0, -.621, .13, 1.2, .058, .112, shade);
+  box(0, .621, .332, 1.2, .058, .516, shade);
+  for (const side of [-1,1]) box(.57*side, -.029, .332, .06, 1.242, .516, shade);
+  box(0, -.621, .562, 1.08, .058, .056, trim);
+  if (gold) {
+    for (const side of [-1,1]) box(.507*side, -.621, .36, .066, .058, .348, shade);
+    box(0, -.652, .105, .46, .006, .098, "rail");
+    box(0, -.656, .105, .34, .003, .042, "steel");
+  }
 
-function addBinTray(mesh, x, z, skip = -1) {
-  addBox(mesh, x, 0, z + bed/2, 10.65, 3.06, bed, "binTray");
-  for (let slot = 0; slot < 16; ++slot) {
-    if (slot === skip) continue;
-    const [dx, dy] = offset(slot);
-    addBin(mesh, x + dx, dy, z + bed);
+  // One stack per footprint in the big scene. The inspection view adds pack
+  // seams, machined edges and the slotted mounting holes of the top plate.
+  for (let index = 0; index < 12; index++) {
+    const n = stackHeight(item, index);
+    if (!n) continue;
+    const dx = index % 2 ? -.26 : .26;
+    const dy = (Math.floor(index / 2) - 2.5) * .192;
+    const h = n * .16;
+    const top = .074 + h;
+    const steel = index % 4 < 2 ? "zinc" : "satin";
+    if (!gold) {
+      // The rails hide the stack ends at this scale. Only the top and front
+      // surfaces are visible through the narrow gap between containers.
+      const l = x+dx-.243, r = x+dx+.243, f = y+dy-.083, b = y+dy+.083;
+      const a = [l,f,z+top], c = [r,f,z+top];
+      mesh.push({points:[a,c,[r,b,z+top],[l,b,z+top]],normal:[0,0,1],material:steel});
+      if (index < 2 || n > stackHeight(item, index-2)) {
+        mesh.push({points:[a,c,[r,f,z+.074],[l,f,z+.074]],normal:[0,-1,0],material:"satin"});
+      }
+      continue;
+    }
+    box(dx, dy, .074 + h/2, .486, .166, h, steel);
+    if (!detail) continue;
+    for (let k = 1; k < n * 5; k++) {
+      box(dx, dy - .0835, .074 + k*.032, .483, .002, k % 5 ? .006 : .012, "plateEdge");
+    }
+    box(dx, dy - .079, top + .001, .482, .008, .002, "glint");
+    for (const u of [-.17, -.068, .068, .17]) {
+      box(dx + u, dy, top + .001, .065, .048, .002, "glint");
+      box(dx + u, dy, top + .003, .061, .038, .002, "slot");
+    }
   }
 }
+
+function addBinTray(mesh, x, z, tray, skip = -1) {
+  addBox(mesh, x, 0, z + bed/2, 10.65, 3.06, bed, "binTray");
+  tray.items.forEach((item, slot) => {
+    if (slot === skip) return;
+    const [dx, dy] = offset(slot);
+    addBin(mesh, x + dx, dy, z + bed, item);
+  });
+}
+
+function loadTrays() {
+  loadedTrays.length = 0;
+  for (const side of [-1,1]) {
+    for (let floor = 1; floor <= 6; floor++) {
+      const items = Array.from({length:16}, (_, slot) => createBinStock(side, floor, slot));
+      loadedTrays.push({side, floor, items, mesh:null});
+    }
+  }
+}
+
+const selectedTray = () => loadedTrays.find(tray => tray.side === choice.bank && tray.floor === choice.floor);
+const selectedItem = () => selectedTray().items[choice.slot];
 
 const binFrame = [];
 const loadedTrays = [];
 for (const side of [-1, 1]) {
-  for (let floor = 1; floor <= 6; ++floor) {
-    const mesh = [];
-    addBinTray(mesh, side * bay, levelZ(floor));
-    loadedTrays.push({side, floor, mesh});
-  }
   for (const y of [-1.65, 1.65]) {
     for (const dx of [-5.23,-2.62,0,2.62,5.23]) {
       const x = side * bay + dx;
@@ -81,10 +136,37 @@ class BinScene extends Scene {
   labels(s) {
     return [[-bay,"左库",s.bank < 0], [0,"中央平台",s.x === 0], [bay,"右库",s.bank > 0]];
   }
+  // The rear row can be fully occluded. Track the projected bin position even
+  // when the rack is seen from the front, without drawing cargo through steel.
+  drawMarker(ctx, {picked}, project, scale) {
+    const [x, y] = project([picked[0], picked[1], picked[2] + binHeight/2]);
+    const halfW = Math.max(9, scale*(.6*Math.cos(this.yaw) + .65*Math.abs(Math.sin(this.yaw))) + 2);
+    const halfH = Math.max(7, .30*scale*Math.cos(this.elevation) + halfW*Math.sin(this.elevation) + 2);
+    const length = Math.min(8, halfH*.58);
+    ctx.save();
+    ctx.beginPath();
+    for (const a of [-1,1]) for (const b of [-1,1]) {
+      ctx.moveTo(x+a*(halfW-length), y+b*halfH);
+      ctx.lineTo(x+a*halfW, y+b*halfH);
+      ctx.lineTo(x+a*halfW, y+b*(halfH-length));
+    }
+    ctx.lineWidth = 3.6;
+    ctx.strokeStyle = "#081829be";
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffcf54";
+    ctx.stroke();
+    ctx.restore();
+  }
   buildMesh(s) {
     const mesh = [...binFrame];
     for (const shelf of loadedTrays) {
-      if (shelf.side !== s.bank || shelf.floor !== s.floor) mesh.push(...shelf.mesh);
+      if (shelf.side === s.bank && shelf.floor === s.floor) continue;
+      if (!shelf.mesh) {
+        shelf.mesh = [];
+        addBinTray(shelf.mesh, shelf.side * bay, levelZ(shelf.floor), shelf);
+      }
+      mesh.push(...shelf.mesh);
     }
     const {deck, gx, gy, gz} = s;
     for (const sign of [-1,1]) {
@@ -96,8 +178,8 @@ class BinScene extends Scene {
       }
     }
     for (let i = -4; i <= 4; ++i) addBox(mesh, i*1.29, 0, deck - .08, .16, 3, .16, "green");
-    addBinTray(mesh, s.x, s.z, s.slot);
-    addBin(mesh, ...s.picked, true);
+    addBinTray(mesh, s.x, s.z, selectedTray(), s.slot);
+    addBin(mesh, ...s.picked, selectedItem(), true);
     addBox(mesh, 0, gy, 6.75, 11.17, .22, .22, "teal");
     addBox(mesh, gx, gy, 6.91, .71, .6, .26, "teal");
     addBox(mesh, gx, gy, (6.64 + gz)/2, .17, .18, 6.64 - gz, "piston");
@@ -123,15 +205,69 @@ const steps = [...document.querySelectorAll("#steps li")];
 const renderScene = () => scene.render(binPose(time, choice));
 const fullLabel = () => (choice.bank < 0 ? "左库" : "右库") + " " + choice.floor + " 层 · "
   + (choice.slot < 8 ? "前排 " : "后排 ") + (choice.slot%8 + 1) + " 号";
+// Use the same bin geometry at a larger scale for inspecting the load.
+class BinDetail extends Scene {
+  constructor(canvas) {
+    super(canvas, {height:binHeight, widthSpan:1.78, heightSpan:1.75, centered:true,
+      halfLength:.6, halfDepth:.65, shadows:[], gridLength:0});
+    this.yaw = -.32;
+    this.elevation = .77;
+  }
+  labels() { return []; }
+  buildMesh(item) {
+    const mesh = [];
+    addBin(mesh, 0, 0, 0, item, true, true);
+    return mesh;
+  }
+}
+const preview = new BinDetail(byId("bin-preview"));
+const binDetail = new BinDetail(byId("bin-enlarged"));
+const inspect = byId("bin-focus");
+function renderBinDetails() {
+  const item = selectedItem();
+  preview.render(item);
+  if (!inspect.hidden) binDetail.render(item);
+}
+function showDetail(open) {
+  inspect.hidden = !open;
+  byId("bin-zoom").setAttribute("aria-expanded", String(open));
+  if (open) {
+    binDetail.render(selectedItem());
+    inspect.scrollIntoView({block:"nearest", behavior:"instant"});
+    byId("close-focus").focus({preventScroll:true});
+  }
+}
+byId("bin-zoom").onclick = () => showDetail(inspect.hidden);
+byId("close-focus").onclick = () => {
+  showDetail(false);
+  byId("bin-zoom").focus({preventScroll:true});
+};
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !inspect.hidden) byId("close-focus").click();
+});
+for (const button of document.querySelectorAll(".views button")) {
+  button.addEventListener("click", () => showDetail(false));
+}
+const detailResize = new ResizeObserver(renderBinDetails);
+detailResize.observe(preview.canvas);
+detailResize.observe(binDetail.canvas);
+byId("issue").onclick = () => changeStock(-1);
+byId("restock").onclick = () => changeStock(1);
+
+const currentStep = () => [13.77,23.98,handover,55.17,finish].findIndex(t => t > time);
 function updatePanel() {
-  const running = time < destination, waiting = time === handover;
-  const phase = [13.77,23.98,handover,55.17,finish].findIndex(t => t > time);
+  const running = time < destination, waiting = time === handover && !running;
+  const phase = currentStep();
+  updateBinReading();
+  byId("inventory").classList.toggle("is-busy", running || waiting);
+  byId("inventory").classList.toggle("is-docked", waiting);
   for (const control of controls) {
     const key = Object.keys(control.dataset)[0];
     control.setAttribute("aria-pressed", String(Number(control.dataset[key]) === choice[key]));
     control.disabled = running || waiting;
   }
   byId("target").textContent = fullLabel();
+  byId("bin-zoom").setAttribute("aria-label", "查看" + fullLabel() + "料框特写");
   byId("run").textContent = (destination === finish && running) || waiting ? "放回原位" : "取出料框";
   byId("run").disabled = running;
   byId("pause").disabled = !running;
@@ -139,7 +275,7 @@ function updatePanel() {
   byId("status").textContent = paused ? "演示已暂停" : running ? steps[phase].firstElementChild.textContent
     : waiting ? "料框已到交接位" : time === finish ? "整层归库完成" : "等待取框";
   byId("detail").textContent = running ? steps[phase].lastElementChild.textContent
-    : waiting ? "点击“放回原位”，将这一框送回" + fullLabel() + "。"
+    : waiting ? "可领用或补入连接片，完成后点击“放回原位”。"
     : fullLabel() + "，可切换货架、层位和框号。";
   steps.forEach((item, i) => {
     item.dataset.state = time === finish || (time > 8 && i < phase) ? "done"
@@ -151,7 +287,7 @@ function tick(now) {
   if (paused) return;
   const dt = previous ? Math.min(now - previous, 120) : 0;
   previous = now;
-  const last = time;
+  const lastStep = currentStep();
   time = Math.min(destination, time + dt * .003);
   if (choice.floor === 1) {
     for (const [a,b] of [[8,13.77],[18.41,23.98],[62.53,67.01]]) {
@@ -159,7 +295,8 @@ function tick(now) {
     }
   }
   renderScene();
-  if (time === destination || [13.77,23.98,handover,55.17].some(t => last < t && t <= time)) updatePanel();
+  if (time === destination || lastStep !== currentStep()) updatePanel();
+  updateInventoryLocation();
   byId("progress").value = time - 8;
   if (time < destination) animation = requestAnimationFrame(tick);
 }
@@ -167,6 +304,8 @@ function refresh() {
   cancelAnimationFrame(animation);
   previous = 0;
   updatePanel();
+  updateInventoryLocation();
+  renderBinDetails();
   renderScene();
   if (!paused && time < destination) animation = requestAnimationFrame(tick);
 }
@@ -179,15 +318,21 @@ for (const control of controls) {
   };
 }
 byId("run").onclick = () => {
+  showDetail(false);
   if (time === handover) destination = finish;
   else { time = 8; destination = handover; }
   refresh();
+  const compact = window.matchMedia("(max-width:880px)").matches;
+  byId("inventory").scrollIntoView({block:compact ? "start" : "nearest", behavior:"instant"});
 };
 byId("pause").onclick = () => { paused = !paused; refresh(); };
 byId("reset").onclick = () => {
+  showDetail(false);
+  loadTrays();
   choice = {...initialChoice};
   time = destination = 8;
   paused = false;
   refresh();
 };
+loadTrays();
 refresh();

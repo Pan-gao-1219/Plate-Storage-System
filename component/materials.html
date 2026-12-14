@@ -1,11 +1,10 @@
-{% include "inventory.html" %}
 <section class="demo-section" id="demo" aria-labelledby="demo-title">
   <div class="shell">
     <div class="section-heading">
-      <div><h2 id="demo-title">单框取放演示</h2></div>
-      <p>选择货架、层位和框号。金色标出目标料框，拖动模型可以查看后排。</p>
+      <div><h2 id="demo-title">料框取放与库存显示</h2></div>
+      <p>选框查看规格和余量，点击屏幕里的金色料框可放大。料框到达交接位后，即可领用或补货。</p>
     </div>
-    <div class="workspace">
+    <div class="workspace bin-workspace" id="inventory">
       <section class="viewer" aria-label="物料库三维模型">
         <div class="viewer-header">
           <h2 id="target"></h2>
@@ -15,7 +14,11 @@
           </div>
         </div>
         <div class="stage">
-          <canvas id="scene" role="img" aria-label="料框随整层出库，单框在第一层交接并放回原位"></canvas>
+          <canvas id="scene" role="img" aria-label="开口料框装有分摞的桥架连接片，选中的金色料框随整层移出并单独交接"></canvas>
+          <div id="bin-focus" hidden>
+            <canvas id="bin-enlarged" role="img" aria-label="所选料框内的桥架连接片"></canvas>
+            <button type="button" id="close-focus">返回全景</button>
+          </div>
         </div>
         <div class="viewer-footer">
           <div class="legend">
@@ -24,6 +27,7 @@
           </div>
           <span class="drag-hint">{{ icon("drag") }}拖动旋转视角</span>
         </div>
+        {% include "inventory.html" %}
       </section>
       <section class="panel" aria-labelledby="controls-heading">
         <div class="panel-heading"><h2 id="controls-heading">{{ icon("sliders") }}选择料框</h2><span class="remaining">数控抓取</span></div>
@@ -48,6 +52,13 @@
           <progress id="progress" max="60" value="0" aria-label="演示进度"></progress>
         </div>
         <button type="button" class="bin-run" id="run">取出料框</button>
+        <div class="transfer-control">
+          <h3>交接位<span id="transfer-hint"></span></h3>
+          <div class="actions">
+            <button type="button" id="issue" disabled>领用 10 片</button>
+            <button type="button" id="restock" disabled>补入 10 片</button>
+          </div>
+        </div>
         <div class="actions">
           <button type="button" id="pause" disabled>暂停演示</button>
           <button type="button" id="reset">重置演示</button>
@@ -60,13 +71,13 @@
         {% for name, detail in [
           ('平台对层','四组绞盘通过钢索将空平台送至目标层。'),
           ('整层移出','活动架横移到平台，整层降至第一层。'),
-          ('单框交接','夹爪提取金色料框，另外 15 框留在架上。'),
+          ('单框交接','金色料框到交接位后可领用或补货。其余 15 框留在平台上。'),
           ('原位放回','抓取机把料框送回空位，落稳后松爪。'),
           ('整层归库','抓取头退出后，活动架归层，空平台回到一层。')
         ] %}<li><span>{{ name }}</span><small>{{ detail }}</small></li>{% endfor %}
       </ol>
     </section>
-    <p class="demo-note">演示模型共 192 个框位。实际层数、框位及载荷按料框规格和现场条件确定。</p>
+    <p class="demo-note">选配电子仓库可按净重和单件重量估算余量。此处以桥架连接片模拟称重，192 个框位分别记录，重置演示将恢复初始库存。</p>
   </div>
 </section>
 {% include "films.html" %}

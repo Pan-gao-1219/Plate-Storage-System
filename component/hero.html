@@ -23,7 +23,7 @@
   ] %}
 {% else %}
   {% set product_name = "物料库" %}
-  {% set summary = "零件分框存储，整层料框降至第一层。数控行车只抓取指定料框，交接后送回原位，整层归库。" %}
+  {% set summary = "零件按规格分框存储，数控行车取出指定料框。选配电子仓库后，显示屏可随领用、补货更新框内余量。" %}
   {% set gallery = [
     ("overview","整机","brand-materials.webp","双侧货架与中央绞盘升降平台"),
     ("action","移出","brand-materials-action.webp","整层移出，单框交接"), ("grab","抓取","cnc-grip.webp","夹爪扣住目标料框上沿")
@@ -40,7 +40,11 @@
       <h1 id="product-title">{{ product_name }}</h1>
       <p>{{ summary }}</p>
       <div class="spotlight-actions">
+        {% if product == 'materials' %}
+        <a class="primary-link" href="#inventory">料框与库存演示 {{ icon('next') }}</a>
+        {% else %}
         <a class="primary-link" href="#demo">三维交互演示 {{ icon('next') }}</a>
+        {% endif %}
         <a class="watch" href="#films">{{ icon('play') }}观看视频</a>
       </div>
       <small>场景示意</small>
